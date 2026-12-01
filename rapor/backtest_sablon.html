@@ -1,0 +1,170 @@
+<title>Kurallı Sistem Backtest Raporu</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>
+/* Düzen: tek sütun rapor; önce karar, sonra kanıt (grafik + tablo), en sonda varsayımlar */
+:root{
+  --bg:#f5f6f4; --panel:#ffffff; --ink:#18201d; --muted:#5d6a64; --line:#d9dfdb;
+  --accent:#1f6f5c; --spy:#8a7f6a; --pos:#1e7a46; --neg:#b23a2e; --warn:#a86a00;
+  --display:"Fraunces",Georgia,serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111614; --panel:#18201d; --ink:#e6ece9; --muted:#9aa8a1; --line:#2c3632;
+  --accent:#5cc3a6; --spy:#b9ab90; --pos:#5ccf8b; --neg:#ef7b6e; --warn:#e3a94a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111614; --panel:#18201d; --ink:#e6ece9; --muted:#9aa8a1; --line:#2c3632;
+  --accent:#5cc3a6; --spy:#b9ab90; --pos:#5ccf8b; --neg:#ef7b6e; --warn:#e3a94a; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--body)}
+.wrap{max-width:920px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px;display:grid;gap:36px}
+h1{font:600 clamp(28px,5vw,40px)/1.15 var(--display);margin:0;text-wrap:balance}
+h2{font:600 22px/1.25 var(--display);margin:0 0 6px;text-wrap:balance}
+p{margin:0;max-width:68ch}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sub{color:var(--muted)}
+section{display:grid;gap:14px;min-width:0}
+.karar{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;display:grid;gap:14px}
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.v{border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:6px;align-content:start}
+.pill{display:inline-block;font:500 12px var(--mono);padding:2px 8px;border-radius:99px;border:1px solid currentColor;width:max-content}
+.ok{color:var(--pos)} .bad{color:var(--neg)} .mid{color:var(--warn)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tile{background:var(--panel);padding:12px 14px;display:grid;gap:2px}
+.tile b{font:500 22px var(--mono);font-variant-numeric:tabular-nums}
+.tile span{font-size:12px;color:var(--muted)}
+.tile small{font:12px var(--mono);color:var(--muted)}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+.chart svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);padding:4px 4px 8px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.tbl{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+th,td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font:500 12px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono)}
+ul{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+.note{font-size:13px;color:var(--muted)}
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:10px">
+    <div class="eyebrow">Backtest · 30 Kasım 2026 · 10.000 $ sanal sermaye</div>
+    <h1>Kurallı sistem geçmişte nasıl çalışırdı?</h1>
+    <p class="sub">Swing kuralları 2010–2025 günlük veride, gün içi kuralları 2019–2025 dakikalık veride, canlı sistemle aynı kodla test edildi. Komisyon 0; her işlemde kayma: swing %0,05, gün içi %0,10.</p>
+  </header>
+
+  <section class="karar">
+    <div class="eyebrow">Özet karar</div>
+    <div class="verdict">
+      <div class="v"><span class="pill ok">Swing bölümü: tutarlı</span>
+        <p>Yılda %6,8 getiri, SPY'ye göre daha sığ düşüş. Kârın çoğu Donchian'dan (6B) geliyor. RSI(2) neredeyse başabaş.</p></div>
+      <div class="v"><span class="pill bad">Gün içi bölümü: zarar ediyor</span>
+        <p>7 yılda −%56. Kayma hiç olmasa bile ORB 7 yılda sadece +701 $, SPY momentumu −163 $. Kaldıraçsız ve %6 tavanla avantaj maliyete yetmiyor.</p></div>
+      <div class="v"><span class="pill mid">Önerim</span>
+        <p>Paper testi <b>sadece swing</b> ile yap; gün içi bölümünü kapat. Gün içi için ayrılan %50 nakitte bekler. Karar senin.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div><h2>Swing bölümü · 2010–2025</h2><p class="sub">Hesap değeri ve aynı parayla SPY al-tut (temettüler dahil).</p></div>
+    <div class="tiles" id="swTiles"></div>
+    <div class="chart"><div class="legend"><span><i style="background:var(--accent)"></i>Swing sistemi</span><span><i style="background:var(--spy)"></i>SPY al-tut</span></div><div id="swChart"></div></div>
+  </section>
+
+  <section>
+    <div><h2>Strateji bazında</h2><p class="sub">R = işlemin kâr/zararı ÷ girişte stopa kadar göze alınan risk. Beklenen değer işlem başına ortalama R'dir.</p></div>
+    <div class="tbl"><table id="stratTbl"></table></div>
+  </section>
+
+  <section>
+    <div><h2>1 aylık sonuç ne kadar şansa bağlı?</h2><p class="sub">2010–2025 arasındaki tüm 21 işlem günlük dönemlerin getiri dağılımı (4.003 dönem). Deneme ayımız bunlardan sadece biri olacak.</p></div>
+    <div class="tiles" id="penTiles"></div>
+    <div class="chart"><div class="legend"><span><i style="background:var(--accent)"></i>Swing sistemi</span><span><i style="background:var(--spy)"></i>SPY</span></div><div id="histChart"></div></div>
+    <p class="note">Ay sonunda paper sonucunu bu dağılımla karşılaştıracağız. %10–%90 aralığı (−%2,6 ile +%3,8) dışındaysa ya piyasa olağandışıdır ya da uygulamada bir sorun vardır.</p>
+  </section>
+
+  <section>
+    <div><h2>Ortak dönem · 2019–2025</h2><p class="sub">Swing, gün içi ve ikisinin toplamı. Gün içi bölümü birleşik sonucu aşağı çekiyor.</p></div>
+    <div class="chart"><div class="legend"><span><i style="background:var(--accent)"></i>Sadece swing</span><span><i style="background:var(--warn)"></i>Swing + gün içi</span><span><i style="background:var(--neg)"></i>Sadece gün içi</span><span><i style="background:var(--spy)"></i>SPY</span></div><div id="birChart"></div></div>
+    <div class="tbl"><table id="birTbl"></table></div>
+  </section>
+
+  <section>
+    <div><h2>Gün içi: maliyet duyarlılığı</h2><p class="sub">Aynı işlemler, farklı kayma varsayımlarıyla toplam kâr/zarar ($, 2019–2025).</p></div>
+    <div class="tbl"><table>
+      <tr><th>Kayma (her yön)</th><th>7A ORB</th><th>7B SPY momentum</th><th>Not</th></tr>
+      <tr><td>%0,00</td><td class="n ok">+701</td><td class="n bad">−163</td><td>maliyetsiz üst sınır</td></tr>
+      <tr><td>%0,01</td><td class="n ok">+356</td><td class="n bad">−432</td><td>SPY için gerçekçi</td></tr>
+      <tr><td>%0,02</td><td class="n">+11</td><td class="n bad">−700</td><td></td></tr>
+      <tr><td>%0,05</td><td class="n bad">−1.024</td><td class="n bad">−1.507</td><td></td></tr>
+      <tr><td>%0,10</td><td class="n bad">−2.749</td><td class="n bad">−2.852</td><td>görevdeki varsayım</td></tr>
+    </table></div>
+    <p class="note">Neden bu kadar küçük? ORB stopu fiyatın ortalama %0,43'ü kadar yakın. %1 risk 2.300 $'lık pozisyona izin veriyor ama %6 tavanı ve tam sayı adet nedeniyle ortalama pozisyon 346 $ kalıyor. Makaledeki sonuçlar 4 kat kaldıraçla elde edilmişti.</p>
+  </section>
+
+  <section>
+    <div><h2>Swing yıllık getiriler</h2><p class="sub">Sistem ve SPY, takvim yılı bazında.</p></div>
+    <div class="tbl"><table id="yilTbl"></table></div>
+  </section>
+
+  <section>
+    <h2>Varsayımlar ve sınırlar</h2>
+    <ul>
+      <li><b>Hayatta kalma yanılgısı:</b> Bugünkü S&amp;P 100 listesi geçmişe uygulandı. O yıllarda listede olup sonradan düşen şirketler yok; swing sonuçları gerçekte biraz daha zayıf olabilir.</li>
+      <li><b>−%10 düşüş freni</b> 15 yılda 8 kez tetiklendi. Testte "5 gün bekle, sonra yeniden başla" varsayıldı; gerçekte yeniden başlatma senin onayınla olur.</li>
+      <li><b>Swing sermayenin ortalama %39'unu kullanıyor.</b> %50 tavanını %100'e çıkarmayı da denedim: yıllık %7,8 ama düşüş −%30, Sharpe 0,62. Daha kötü, önermiyorum.</li>
+      <li><b>Gün içi:</b> Alpaca IEX dakikalık verisi kullanıldı (canlıyla aynı kaynak). Tetik dakikasında stop da görüldüyse stop çalışmış sayıldı (en kötü varsayım). Hisselerin açığa satış için ödünç alınabildiği varsayıldı.</li>
+      <li><b>Veri:</b> Swing için Yahoo Finance (temettü ve bölünme düzeltilmiş), gün içi için Alpaca. Swing sinyalleri ertesi gün açılışta gerçekleşti.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+const D = /*VERI*/null;
+const pct=(x,d=1)=>(x>=0?'+':'−')+Math.abs(x*100).toFixed(d).replace('.',',')+'%';
+const num=(x,d=2)=>(x<0?'−':'')+Math.abs(x).toFixed(d).replace('.',',');
+const usd=x=>(x<0?'−':'+')+Math.round(Math.abs(x)).toLocaleString('tr-TR')+' $';
+const cls=x=>x>0?'ok':(x<0?'bad':'');
+function tiles(el,items){document.getElementById(el).innerHTML=items.map(([l,v,s])=>`<div class="tile"><span>${l}</span><b>${v}</b><small>${s||''}</small></div>`).join('')}
+function line(el,t,series,{log=false,h=300}={}){
+  const W=860,H=h,L=58,R=12,T=12,B=28,n=t.length;
+  const all=series.flatMap(s=>s.v); let lo=Math.min(...all),hi=Math.max(...all);
+  const f=log?Math.log10:(x=>x); lo=f(lo);hi=f(hi); const pad=(hi-lo)*0.05; lo-=pad;hi+=pad;
+  const X=i=>L+(W-L-R)*i/(n-1), Y=v=>T+(H-T-B)*(1-(f(v)-lo)/(hi-lo));
+  let g='';
+  const ticks=log?[5000,10000,20000,40000,80000].filter(v=>f(v)>=lo&&f(v)<=hi):(()=>{const raw=(hi-lo)/4;const p=Math.pow(10,Math.floor(Math.log10(raw)));const st=[1,2,2.5,5,10].map(m=>m*p).find(s=>s>=raw);const a=[];for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)a.push(v);return a})();
+  ticks.forEach(v=>{const y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${L-8}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono,monospace">${Math.round(v/1000)}k $</text>`});
+  let last='';t.forEach((d,i)=>{const yr=d.slice(0,4);if(yr!==last){last=yr;if(+yr%(n>500?2:1)===0){const x=X(i);g+=`<line x1="${x}" x2="${x}" y1="${H-B}" y2="${H-B+4}" stroke="var(--muted)"/><text x="${x}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono,monospace">${yr}</text>`}}});
+  series.forEach(s=>{const p=s.v.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('');g+=`<path d="${p}" fill="none" stroke="${s.c}" stroke-width="${s.w||1.8}" stroke-linejoin="round"/>`;
+    const lx=X(n-1),ly=Y(s.v[n-1]);g+=`<circle cx="${lx}" cy="${ly}" r="3" fill="${s.c}"/>`});
+  document.getElementById(el).innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
+}
+function hist(el,h){
+  const W=860,H=240,L=40,R=12,T=10,B=30,k=h.s.length;
+  const ts=h.s.reduce((a,b)=>a+b,0),tp=h.spy.reduce((a,b)=>a+b,0);
+  const ss=h.s.map(v=>v/ts),sp=h.spy.map(v=>v/tp),mx=Math.max(...ss,...sp)*1.08;
+  const bw=(W-L-R)/k,Y=v=>T+(H-T-B)*(1-v/mx);let g='';
+  [0.1,0.2,0.3].filter(v=>v<mx).forEach(v=>{g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono,monospace">%${v*100}</text>`});
+  for(let i=0;i<k;i++){const x=L+i*bw;
+    g+=`<rect x="${x+1}" y="${Y(sp[i])}" width="${bw/2-1}" height="${H-B-Y(sp[i])}" fill="var(--spy)"/>`;
+    g+=`<rect x="${x+bw/2}" y="${Y(ss[i])}" width="${bw/2-1}" height="${H-B-Y(ss[i])}" fill="var(--accent)"/>`;}
+  [-0.15,-0.1,-0.05,0,0.05,0.1,0.15].forEach(v=>{const i=(v-h.e[0])/(h.e[1]-h.e[0]);const x=L+i*bw;g+=`<text x="${x}" y="${H-10}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono,monospace">${v===0?'0':(v>0?'+':'−')+Math.abs(v*100)+'%'}</text>`});
+  const z=L+((0-h.e[0])/(h.e[1]-h.e[0]))*bw;g+=`<line x1="${z}" x2="${z}" y1="${T}" y2="${H-B}" stroke="var(--ink)" stroke-dasharray="3 3" stroke-width="1"/>`;
+  document.getElementById(el).innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
+}
+const so=D.so, s=so.sistem, b=so.spy;
+tiles('swTiles',[['Yıllık getiri',pct(s.yillik_getiri),'SPY '+pct(b.yillik_getiri)],['Maks. düşüş',pct(s.max_dusus),'SPY '+pct(b.max_dusus)],['Sharpe',num(s.sharpe),'SPY '+num(b.sharpe)],['En kötü ay',pct(s.en_kotu_ay),s.en_kotu_ay_tarih],['İşlem sayısı',so.islemler.islem_sayisi.toLocaleString('tr-TR'),'kazanma %'+Math.round(so.islemler.kazanma_orani*100)]]);
+line('swChart',D.swing.t,[{v:D.swing.spy,c:'var(--spy)'},{v:D.swing.s,c:'var(--accent)',w:2.2}],{log:true});
+const names={'6A':'6A · RSI(2) ortalamaya dönüş','6B':'6B · Donchian kırılımı','7A':'7A · 5 dk ORB','7B':'7B · SPY gün içi momentum'};
+const rows=[...Object.entries(so.strateji),...Object.entries(D.go.strateji)];
+document.getElementById('stratTbl').innerHTML='<tr><th>Strateji</th><th>Dönem</th><th>İşlem</th><th>Kazanma</th><th>Ort. kazanç R</th><th>Ort. kayıp R</th><th>Beklenen değer R</th><th>Toplam $</th></tr>'+rows.map(([k,v])=>`<tr><td>${names[k]}</td><td>${k[0]==='6'?'2010–25':'2019–25'}</td><td class="n">${v.islem_sayisi.toLocaleString('tr-TR')}</td><td class="n">%${Math.round(v.kazanma_orani*100)}</td><td class="n">${num(v.ort_kazanc_r)}</td><td class="n">${num(v.ort_kayip_r)}</td><td class="n ${cls(v.beklenen_deger_r)}">${num(v.beklenen_deger_r)}</td><td class="n ${cls(v.toplam_kar_zarar)}">${usd(v.toplam_kar_zarar)}</td></tr>`).join('');
+const p=so.pencere,ps=so.pencere_spy;
+tiles('penTiles',[['Kârlı dönem oranı','%'+Math.round(p.pozitif_oran*100),'SPY %'+Math.round(ps.pozitif_oran*100)],['En kötü %10',pct(p.p10),'SPY '+pct(ps.p10)],['Ortanca',pct(p.p50),'SPY '+pct(ps.p50)],['En iyi %10',pct(p.p90),'SPY '+pct(ps.p90)]]);
+hist('histChart',D.hist);
+line('birChart',D.bir.t,[{v:D.bir.spy,c:'var(--spy)'},{v:D.bir.gun_ici,c:'var(--neg)'},{v:D.bir.birlesik,c:'var(--warn)'},{v:D.bir.swing,c:'var(--accent)',w:2.2}]);
+const bn={swing:'Sadece swing',birlesik:'Swing + gün içi',gun_ici:'Sadece gün içi',spy:'SPY al-tut'};
+document.getElementById('birTbl').innerHTML='<tr><th>2019–2025</th><th>Yıllık</th><th>Maks. düşüş</th><th>Sharpe</th><th>21 gün kârlı</th><th>21 gün %10–%90</th></tr>'+['swing','birlesik','gun_ici','spy'].map(k=>{const v=D.bo[k];return `<tr><td>${bn[k]}</td><td class="n ${cls(v.yillik_getiri)}">${pct(v.yillik_getiri)}</td><td class="n">${pct(v.max_dusus)}</td><td class="n">${num(v.sharpe)}</td><td class="n">%${Math.round(v['21g_pozitif_oran']*100)}</td><td class="n">${pct(v['21g_p10'])} / ${pct(v['21g_p90'])}</td></tr>`}).join('');
+document.getElementById('yilTbl').innerHTML='<tr><th>Yıl</th><th>Swing sistemi</th><th>SPY</th><th>Fark</th></tr>'+Object.entries(so.yillik).map(([y,[a,c]])=>`<tr><td>${y}</td><td class="n ${cls(a)}">${pct(a)}</td><td class="n ${cls(c)}">${pct(c)}</td><td class="n ${cls(a-c)}">${pct(a-c)}</td></tr>`).join('');
+</script>

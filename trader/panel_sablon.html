@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper Trading Paneli</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>
+:root{--bg:#f5f6f4;--panel:#fff;--ink:#18201d;--muted:#5d6a64;--line:#d9dfdb;--accent:#1f6f5c;--spy:#8a7f6a;--pos:#1e7a46;--neg:#b23a2e;--warn:#a86a00;
+--display:"Fraunces",Georgia,serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#111614;--panel:#18201d;--ink:#e6ece9;--muted:#9aa8a1;--line:#2c3632;--accent:#5cc3a6;--spy:#b9ab90;--pos:#5ccf8b;--neg:#ef7b6e;--warn:#e3a94a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--body)}
+.wrap{max-width:1040px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-right)) 64px max(16px,env(safe-area-inset-left));display:grid;gap:30px}
+h1{font:600 clamp(26px,4.5vw,36px)/1.15 var(--display);margin:0}
+h2{font:600 20px/1.3 var(--display);margin:0}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+section{display:grid;gap:12px;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tile{background:var(--panel);padding:12px 14px;display:grid;gap:2px}
+.tile b{font:500 21px var(--mono);font-variant-numeric:tabular-nums}
+.tile span{font-size:12px;color:var(--muted)} .tile small{font:12px var(--mono);color:var(--muted)}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+.chart svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);padding:2px 4px 8px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.tbl{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:top}
+th{font:500 11px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+th.l,td.l{text-align:left} td.w{white-space:normal;min-width:260px;color:var(--muted);font-size:13px}
+tr:last-child td{border-bottom:0}
+.ok{color:var(--pos)} .bad{color:var(--neg)} .mid{color:var(--warn)}
+.pill{display:inline-block;font:500 12px var(--mono);padding:2px 10px;border-radius:99px;border:1px solid currentColor}
+.bos{color:var(--muted);font-size:14px;padding:12px;background:var(--panel);border:1px dashed var(--line);border-radius:8px}
+.alarm{background:var(--neg);color:#fff;padding:14px 16px;border-radius:8px;font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.note{font-size:13px;color:var(--muted);max-width:80ch}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const D=/*VERI*/null;
+const tr=(x,d=2)=>x==null||Number.isNaN(x)?'—':Math.abs(x).toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd=(x,s)=>x==null?'—':(s?(x>=0?'+':'−'):(x<0?'−':''))+tr(x)+' $';
+const pct=(x,d=2)=>x==null?'—':(x>=0?'+':'−')+'%'+tr(x*100,d);
+const c=x=>x==null?'':x>0?'ok':x<0?'bad':'';
+const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const tbl=(cols,rows,bos)=>rows.length?`<div class="tbl"><table><tr>${cols.map(([h,,cl])=>`<th class="${cl||''}">${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${cols.map(([,f,cl])=>`<td class="${cl||''}">${f(r)}</td>`).join('')}</tr>`).join('')}</table></div>`:`<div class="bos">${bos}</div>`;
+function line(t,ser){const W=900,H=280,L=62,R=14,T=12,B=28,n=t.length;if(n<2)return '<div class="bos">Grafik için en az 2 gün gerekli.</div>';
+ const all=ser.flatMap(s=>s.v).filter(v=>v!=null);let lo=Math.min(...all),hi=Math.max(...all);const p=(hi-lo)*.08||50;lo-=p;hi+=p;
+ const X=i=>L+(W-L-R)*i/(n-1),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));let g='';
+ const st=Math.pow(10,Math.floor(Math.log10((hi-lo)/4)));const step=[1,2,2.5,5,10].map(m=>m*st).find(s=>s>=(hi-lo)/4);
+ for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono,monospace">${Math.round(v).toLocaleString('tr-TR')}</text>`}
+ const k=Math.max(1,Math.ceil(n/8));t.forEach((d,i)=>{if(i%k===0||i===n-1)g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono,monospace">${d.slice(8,10)}.${d.slice(5,7)}</text>`});
+ ser.forEach(s=>{if(!s.v.length)return;g+=`<path d="${s.v.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('')}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round"/><circle cx="${X(n-1)}" cy="${Y(s.v[n-1])}" r="3" fill="${s.c}"/>`});
+ return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`}
+function bars(t,v){const W=900,H=200,L=62,R=14,T=12,B=28,n=t.length;if(!n)return '<div class="bos">Henüz veri yok.</div>';
+ const m=Math.max(...v.map(Math.abs),1)*1.1,Y=x=>T+(H-T-B)*(1-(x+m)/(2*m)),bw=(W-L-R)/n;let g=`<line x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--muted)"/>`;
+ [m/1.1,-m/1.1].forEach(x=>g+=`<text x="${L-8}" y="${Y(x)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono,monospace">${Math.round(x)}</text>`);
+ v.forEach((x,i)=>{const y=Math.min(Y(x),Y(0)),h=Math.abs(Y(x)-Y(0));g+=`<rect x="${L+i*bw+bw*.15}" y="${y}" width="${bw*.7}" height="${Math.max(h,1)}" fill="${x>=0?'var(--pos)':'var(--neg)'}"><title>${t[i]}: ${usd(x,1)}</title></rect>`});
+ const k=Math.max(1,Math.ceil(n/8));t.forEach((d,i)=>{if(i%k===0||i===n-1)g+=`<text x="${L+i*bw+bw/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono,monospace">${d.slice(8,10)}.${d.slice(5,7)}</text>`});
+ return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`}
+const sorun=D.olaylar.filter(o=>['HATA','MUTABAKAT','TANIMSIZ DURUM','FREN','UYARI','GECİKME'].includes(o.tur));
+const rj=D.rejim==='POZITIF'?'ok':D.rejim==='NEGATIF'?'bad':'mid';
+document.getElementById('app').innerHTML=`
+<header style="display:grid;gap:8px"><div class="eyebrow">${D.mod==='paper'?'Paper (sanal para)':'CANLI'} · 10.000 $ sanal defter · güncelleme ${esc(D.tarih)}</div>
+<h1>Kurallı sistem — ${esc(D.tarih)}</h1></header>
+${D.durdu?'<div class="alarm">🚨 Düşüş freni aktif: yeni işlem açılmıyor. Yeniden başlatma senin onayınla (durdur.txt silinir).</div>':''}
+<section><div class="tiles">
+ <div class="tile"><span>Hesap değeri</span><b>${usd(D.deger)}</b><small>sanal defter</small></div>
+ <div class="tile"><span>Bugün</span><b class="${c(D.gkz)}">${usd(D.gkz,1)}</b><small>${pct(D.gkz_y)}</small></div>
+ <div class="tile"><span>Başlangıçtan</span><b class="${c(D.top)}">${usd(D.top,1)}</b><small>${pct(D.top_y)}</small></div>
+ <div class="tile"><span>SPY al-tut</span><b class="${c(D.spy)}">${pct(D.spy)}</b><small>aynı dönem</small></div>
+ <div class="tile"><span>Zirveden düşüş</span><b class="${D.dusus<-0.05?'bad':''}">${pct(D.dusus)}</b><small>fren −%10</small></div>
+ <div class="tile"><span>Rejim (SPY/SMA200)</span><b class="${rj}">${esc(D.rejim)}</b><small>swing long izni</small></div>
+</div></section>
+<section><h2>Hesap değeri ve SPY</h2><div class="chart"><div class="legend"><span><i style="background:var(--accent)"></i>Sistem</span><span><i style="background:var(--spy)"></i>SPY al-tut (aynı para)</span></div>${line(D.egri.t,[{v:D.egri.spy,c:'var(--spy)'},{v:D.egri.s,c:'var(--accent)'}])}</div>
+<div class="chart"><div class="legend"><span>Günlük kâr/zarar ($)</span></div>${bars(D.egri.t,D.egri.kz)}</div></section>
+<section><h2>Bugünkü işlemler</h2>${tbl([['Saat',r=>r.saat,'l'],['Hisse',r=>`<b>${esc(r.sembol)}</b>`,'l'],['Strateji',r=>r.strateji,'l'],['Yön',r=>r.yon,'l'],['Adet',r=>r.adet],['Giriş',r=>tr(r.giris)],['Çıkış',r=>r.cikis==null?'açık':tr(r.cikis)],['Stop',r=>tr(r.stop)],['K/Z $',r=>`<span class="${c(r.kz)}">${usd(r.kz,1)}</span>`],['K/Z R',r=>r.r==null?'—':`<span class="${c(r.r)}">${tr(r.r)}</span>`],['Neden',r=>esc(r.neden),'l w']],D.islemler,'Bugün işlem yok.')}</section>
+<section><h2>Bugün verilen emirler</h2>${D.kuru?'<p class="note">KURU ÇALIŞTIRMA: aşağıdaki emirler Alpaca\'ya gönderilmedi.</p>':''}${tbl([['Saat (ET)',r=>r.saat,'l'],['Strateji',r=>r.strateji,'l'],['Hisse',r=>`<b>${esc(r.sembol)}</b>`,'l'],['Emir',r=>esc(r.tur),'l'],['Ayrıntı ve neden',r=>esc(r.neden),'l w']],D.emirler,'Bugün emir verilmedi.')}</section>
+<section><h2>Açık pozisyonlar</h2>${tbl([['Hisse',r=>`<b>${esc(r.sembol)}</b>`,'l'],['Strateji',r=>r.strateji,'l'],['Yön',r=>r.yon,'l'],['Adet',r=>r.adet],['Giriş',r=>tr(r.giris)],['Güncel',r=>tr(r.fiyat)],['Stop',r=>tr(r.stop)],['Gerçekleşmemiş',r=>`<span class="${c(r.kz)}">${usd(r.kz,1)}</span>`],['Gün',r=>r.gun]],D.acik,'Açık pozisyon yok.')}</section>
+<section><h2>Yarın için sinyaller</h2>${tbl([['Emir',r=>r.tur,'l'],['Hisse',r=>`<b>${esc(r.sembol)}</b>`,'l'],['Neden',r=>esc(r.neden),'l w']],D.yarin,'Yarın açılışta swing emri yok. (Gün içi sinyaller sabah 09:36 ve 15:30\'da hesaplanır.)')}</section>
+<section><h2>Strateji bazında (başlangıçtan beri)</h2>${tbl([['Strateji',r=>r.s,'l'],['İşlem',r=>r.n],['Kazanma',r=>r.win==null?'—':'%'+Math.round(r.win*100)],['Ort. kazanç R',r=>tr(r.kaz)],['Ort. kayıp R',r=>tr(r.kay)],['Toplam',r=>`<span class="${c(r.top)}">${usd(r.top,1)}</span>`],['Beklenen değer R',r=>`<span class="${c(r.ev)}">${tr(r.ev)}</span>`]],D.strateji,'')}</section>
+<div class="two">
+<section><h2>Sistem sağlığı</h2>${sorun.length?tbl([['Saat',r=>r.saat,'l'],['Tür',r=>`<span class="pill ${r.tur==='GECİKME'||r.tur==='UYARI'?'mid':'bad'}">${esc(r.tur)}</span>`,'l'],['Açıklama',r=>esc(r.mesaj),'l w']],sorun,''):'<div class="bos">✅ Hata, gecikme veya Alpaca defter farkı yok.</div>'}
+${tbl([['Bölüm',r=>r[0],'l'],['Bugün kayma',r=>r[1].bugun==null?'—':'%'+tr(r[1].bugun,3)],['Ortalama',r=>r[1].toplam==null?'—':'%'+tr(r[1].toplam,3)],['Varsayım',r=>'%'+tr(r[1].varsayim,2)],['Dolum',r=>r[1].n]],Object.entries(D.kayma),'Henüz dolum yok — kayma ölçülemedi.')}</section>
+<section><h2>Atlanan sinyaller</h2>${tbl([['Saat',r=>r.saat,'l'],['Strateji',r=>r.strateji,'l'],['Hisse',r=>esc(r.sembol),'l'],['Neden',r=>esc(r.tur)+': '+esc(r.neden),'l w']],D.atlanan,'Bugün atlanan sinyal yok.')}</section>
+</div>
+<section><h2>Haftalık ve dönem metrikleri</h2>
+${D.metrik.gun?`<div class="tiles"><div class="tile"><span>İşlem günü</span><b>${D.metrik.gun}</b></div><div class="tile"><span>Toplam getiri</span><b class="${c(D.metrik.getiri)}">${pct(D.metrik.getiri)}</b></div><div class="tile"><span>Maks. düşüş</span><b>${pct(D.metrik.maks_dusus)}</b></div><div class="tile"><span>Sharpe (yıllık)</span><b>${D.metrik.sharpe==null?'—':tr(D.metrik.sharpe)}</b></div><div class="tile"><span>Kârlı gün</span><b>%${Math.round(D.metrik.kazanan_gun*100)}</b></div></div>`:''}
+${tbl([['Hafta',r=>r.hafta,'l'],['K/Z',r=>`<span class="${c(r.kz)}">${usd(r.kz,1)}</span>`],['Getiri',r=>`<span class="${c(r.getiri)}">${pct(r.getiri)}</span>`]],D.hafta,'Henüz tamamlanmış hafta yok.')}
+<p class="note">Backtest kıyası: swing sisteminin 21 günlük dönemlerinin %80'i −%2,6 ile +%3,8 arasında. Deneme ayı sonucu bu aralıkla karşılaştırılacak.</p></section>
+<p class="note">Veri notu: gün içi fiyat ve hacim Alpaca'nın ücretsiz IEX akışından gelir; IEX tüm piyasa hacminin yalnızca bir kısmını gösterir. RVOL aynı kaynakla tutarlı hesaplanır. Günlük mumlar SIP (tüm piyasa). Parametre dosyası parmak izi: <code>${esc(D.parmak)}</code> — deneme ayı boyunca değişmemeli.</p>`;
+</script>
+</body>
+</html>

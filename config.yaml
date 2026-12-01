@@ -1,0 +1,96 @@
+# =====================================================================
+#  KURALLI PAPER TRADING SİSTEMİ — TÜM PARAMETRELER
+#  Deneme ayı boyunca (4 Ocak 2027'den itibaren) bu dosya DEĞİŞTİRİLMEZ.
+#  Değişirse test geçersiz sayılır. Dosyanın parmak izi (hash) her gün
+#  rapora yazılır; değişiklik olursa rapor uyarır.
+# =====================================================================
+
+mode: paper            # paper | live  (live: sadece yazılı onay + live_onayi: true ile)
+live_onayi: false      # canlı mod için ayrıca true yapılmalı
+saat_dilimi: America/New_York
+
+bolumler:                # kullanıcı kararı (1 Ara 2026): backtest'e rağmen ikisi de açık
+  swing: true
+  gun_ici: true
+
+deneme:
+  baslangic: "2027-01-04"
+  islem_gunu: 21
+
+sermaye:
+  sanal_baslangic: 10000      # tüm adet/risk hesapları bu sanal defter üzerinden
+  alpaca_paper_bakiye: 30000  # PDT kuralına takılmamak için (karar #1)
+  swing_pay: 0.50
+  gun_ici_pay: 0.50
+
+risk:
+  islem_basina_risk: 0.01       # hesap değerinin %1'i
+  canli_ilk_ay_risk: 0.005      # canlıya geçilirse ilk ay yarım boyut
+  tek_pozisyon_max: 0.25        # tek pozisyon ≤ hesabın %25'i
+  gunluk_zarar_limiti: 0.02     # gerçekleşen + açık zarar −%2 → o gün yeni işlem yok
+  max_dusus_freni: 0.10         # zirveden −%10 → tüm yeni işlemler durur
+  kesirli_hisse: false          # karar #2: tam sayı adet (sunucu stopu için)
+
+rejim:
+  sembol: SPY
+  sma: 200
+
+evren:
+  kaynak: "S&P 100 (Wikipedia), deneme başında dondurulur → data/universe.csv"
+  ekler: [SPY, QQQ]
+  min_fiyat: 10
+  min_ort_islem_degeri: 50000000
+  ort_gun: 20
+
+swing:
+  sinyal_saati: "16:20"         # ET, kapanış sonrası
+  giris_saati: "09:30:05"       # ET, karar #3: piyasa emri + bağlı stop
+  rsi2:
+    rsi_periyot: 2
+    giris_esik: 10
+    trend_sma: 200
+    cikis_sma: 5
+    max_gun: 5
+    atr_periyot: 14
+    stop_atr_kat: 3
+    max_pozisyon: 4
+  donchian:
+    giris_gun: 55
+    cikis_gun: 20
+    atr_periyot: 20
+    stop_atr_kat: 2
+    max_pozisyon: 4
+
+gun_ici:
+  kapanis_oncesi_dk: 10         # ORB kapatma ve 7B MOC: kapanıştan 10 dk önce (normalde 15:50)
+  orb:
+    calisma_saati: "09:36"
+    aralik_dk: 5
+    rvol_gun: 14
+    min_rvol: 1.0
+    hisse_sayisi: 5
+    atr_periyot: 14
+    min_atr: 0.50
+    stop_atr_orani: 0.10
+    pozisyon_max: 0.06          # karar: her ORB ≤ %6 (5 × %6 = %30; SPY momentum için %20 ayrılır)
+    kolay_odunc_sart: true      # short sadece easy-to-borrow
+  spy_momentum:
+    sembol: SPY
+    olcum_saati: "09:59"        # 09:59 dakikalık mumun kapanışı = "10:00 fiyatı"
+    giris_saati: "15:30"
+    esik: 0.0005
+    pozisyon_orani: 0.20
+    stop_orani: 0.005
+    erken_kapanista_calisma: false   # karar #7
+
+maliyet:
+  swing_kayma: 0.0005
+  gun_ici_kayma: 0.0010
+  komisyon: 0
+
+veri:
+  canli_feed: iex
+  not: "IEX verisi tüm piyasa hacminin yalnızca bir kısmını gösterir; RVOL aynı kaynakla tutarlı hesaplanır."
+
+github:
+  cron_erken_baslama_dk: 25
