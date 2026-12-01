@@ -387,8 +387,11 @@ class Isler:
 
     def spy_momentum(self, acilis):
         m = self.cfg["gun_ici"]["spy_momentum"]
-        if any(s == "SPY" and p["strateji"].startswith("6") for s, p in self.d["pozisyonlar"].items()):
-            return self.sinyal(gi.SPY_MOM, "SPY", "atlandı", "SPY swing'de tutuluyor (çakışma)")
+        if "SPY" in self.d["pozisyonlar"]:
+            p = self.d["pozisyonlar"]["SPY"]
+            return self.sinyal(gi.SPY_MOM, "SPY", "atlandı", f"SPY {p['strateji']}'da tutuluyor (çakışma)")
+        if any(m["sembol"] == "SPY" for m in self.d["bekleyen"].values()):
+            return self.sinyal(gi.SPY_MOM, "SPY", "atlandı", "SPY için bekleyen başka emir var (çakışma)")
         olcum = datetime.combine(self.bugun, datetime.strptime(m["olcum_saati"], "%H:%M").time(), acilis.tzinfo)
         bars = self.br.dakika_bars(["SPY"], olcum, olcum, dakika=1)
         gunluk = self.br.gunluk_bars(["SPY"], acilis - timedelta(minutes=1), gun_sayisi=10, adj="split")["SPY"]
