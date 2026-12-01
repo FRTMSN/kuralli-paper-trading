@@ -281,6 +281,10 @@ class Isler:
     def orb(self, acilis):
         o = self.cfg["gun_ici"]["orb"]
         semboller = evren.oku()
+        try:
+            self.ilk5_doldur(o["rvol_gun"] + 1)   # eksik gün varsa tamamla (iş atlandıysa)
+        except Exception as e:  # noqa: BLE001
+            self.olay("UYARI", f"RVOL geçmişi tamamlanamadı: {e}")
         df = self.br.dakika_bars(semboller, acilis, acilis + timedelta(minutes=4), dakika=5)
         if not len(df):
             return self.olay("TANIMSIZ DURUM", "ORB: açılış mumu verisi gelmedi — işlem yok")
