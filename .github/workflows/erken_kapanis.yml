@@ -1,10 +1,12 @@
-name: Erken kapanış günü işi (12:17 ET)
-# Saatler UTC. İki satır: biri kış (EST, UTC-5), biri yaz (EDT, UTC-4) saati için.
-# Yanlış olan çalıştığında kod bunu anlar ve hemen çıkar; aynı adım günde iki kez yapılmaz.
+name: Erken kapanış günü işi (09:37 ET'den itibaren)
+# Saatler UTC. GitHub zamanlanmış işleri 1 saatten fazla geç başlatabildiği için
+# birkaç saat erken ve birden çok yedek saatle başlar; ilk başlayan iş Alpaca saatine göre bekler,
+# sonrakiler adımların yapıldığını görüp hemen çıkar (aynı adım günde iki kez yapılmaz).
 on:
   schedule:
-    - cron: '17 17 * * 1-5'
-    - cron: '17 16 * * 1-5'
+    - cron: '37 14 * * 1-5'
+    - cron: '37 15 * * 1-5'
+    - cron: '7 16 * * 1-5'
   workflow_dispatch:
 permissions:
   contents: write
@@ -14,7 +16,7 @@ concurrency:
 jobs:
   calis:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,7 +24,7 @@ jobs:
           python-version: '3.12'
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Erken kapanış günü işi (12:17 ET)
+      - name: Erken kapanış günü işi (09:37 ET'den itibaren)
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
@@ -45,4 +47,4 @@ jobs:
         run: |
           curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
-            --data-urlencode "text=❌ GitHub işi başarısız: Erken kapanış günü işi (12:17 ET). Ayrıntı: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            --data-urlencode "text=❌ GitHub işi başarısız: Erken kapanış günü işi (09:37 ET'den itibaren). Ayrıntı: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

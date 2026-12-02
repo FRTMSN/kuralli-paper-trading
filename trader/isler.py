@@ -161,7 +161,7 @@ class Isler:
         if not self.gun:
             return self.log("Bugün piyasa kapalı — iş bitti.")
         acilis, kapanis = self.gun
-        if self.saat.simdi() < acilis - timedelta(minutes=50) and not self.kuru:
+        if self.saat.simdi() < acilis - timedelta(hours=4) and not self.kuru:
             return self.log("Yaz/kış saati için yedek cron; asıl iş daha sonra çalışacak.")
         self.senkronize()
         sw, gic = self.cfg["bolumler"]["swing"], self.cfg["bolumler"]["gun_ici"]
@@ -186,8 +186,31 @@ class Isler:
             else:
                 self.orb(acilis)
             self.defter.isaretle(self.t, "orb")
-        self.senkronize()
-        self.cikis_kontrol()
+            self.senkronize()
+            self.cikis_kontrol()
+            self.sabah_ozeti()
+
+    def sabah_ozeti(self):
+        """Sabah adımları bitince Telegram'a kısa özet."""
+        import html
+        yol = self.klasor / "signals.csv"
+        sig = pd.read_csv(yol) if yol.exists() else pd.DataFrame(columns=["tarih", "tur"])
+        sig = sig[sig.tarih == self.t]
+        emir = sig[sig.tur.isin(["giriş emri", "çıkış emri"])]
+        atl = sig[sig.tur == "atlandı"]
+        ola = pd.read_csv(self.klasor / "olaylar.csv")
+        ola = ola[(ola.tarih == self.t) & ola.tur.isin(["HATA", "GECİKME", "TANIMSIZ DURUM", "UYARI", "MUTABAKAT"])]
+        s = [f"🌅 <b>Sabah özeti — {self.t}</b>"]
+        if len(emir):
+            s += [f"• {r.strateji} {html.escape(str(r.sembol))}: {html.escape(r.tur)} — "
+                  f"{html.escape(str(r.aciklama))[:110]}" for r in emir.itertuples()]
+        else:
+            s.append("Bugün sabah emri yok.")
+        if len(atl):
+            s.append(f"Atlanan sinyal: {len(atl)} (ayrıntı akşam raporunda)")
+        s.append("Sağlık: ✅" if not len(ola) else
+                 "Sağlık: ⚠️ " + "; ".join(html.escape(str(m))[:90] for m in ola.mesaj.head(3)))
+        telegram.gonder("\n".join(s), self.kuru)
 
     def swing_cikislari(self, acilis):
         cikislar = self.d.get("yarin", {}).get("cikislar", {})
@@ -355,7 +378,7 @@ class Isler:
             return self.log("Bugün piyasa kapalı — iş bitti.")
         acilis, kapanis = self.gun
         erken = kapanis.hour < 16
-        if self.saat.simdi() < kapanis - timedelta(minutes=80) and not self.kuru:
+        if self.saat.simdi() < kapanis - timedelta(hours=4) and not self.kuru:
             return self.log("Yaz/kış saati için yedek cron; asıl iş daha sonra çalışacak.")
         self.senkronize()
         gic = self.cfg["bolumler"]["gun_ici"]

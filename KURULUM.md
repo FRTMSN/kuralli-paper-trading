@@ -105,9 +105,9 @@ Bu adımda senin bir şey yapmana gerek yok. Claude şunları yapacak:
 4. Kontrol etmek istersen: GitHub'da repo → **Settings** → **Secrets and variables** → **Actions**. Burada 4 adın listelendiğini görürsün.
 
 ### 3.6 Sistemi açma ve kapatma
-- İşler repo yüklendiği anda zamanlanmış olarak çalışmaya başlar. Hafta içi her gün:
-  - **Sabah işi:** 08:47 ET (Türkiye saatiyle kışın 16:47)
-  - **Öğleden sonra ve akşam işi:** 14:53 ET (kışın 22:53)
-  - **Erken kapanış işi:** 12:17 ET; sadece borsanın erken kapandığı günlerde bir şey yapar.
+- İşler repo yüklendiği anda zamanlanmış olarak çalışmaya başlar. GitHub zamanlanmış işleri 1 saatten fazla geç başlatabildiği için her iş birkaç saat erken ve birden fazla yedek saatle başlar. İlk başlayan iş Alpaca saatine göre doğru anı bekler. Hafta içi her gün:
+  - **Sabah işi:** 06:07 ET'den itibaren başlar; emirler 09:10, 09:30 ve 09:36'da verilir. Bitince Telegram'a 🌅 **sabah özeti** gelir (kışın Türkiye saatiyle ~17:40).
+  - **Öğleden sonra ve akşam işi:** 12:37 ET'den itibaren başlar; 15:30'da 7B, 15:50'de kapatma, 16:20'de rapor. 📊 **Akşam raporu** kışın Türkiye saatiyle ~00:30'da gelir.
+  - **Erken kapanış işi:** 09:37 ET'den itibaren başlar; sadece borsanın erken kapandığı günlerde bir şey yapar.
 - **Sistemi geçici olarak durdurmak için:** repo → **Actions** → soldaki iş adı → sağ üstteki **···** → **Disable workflow**. Tekrar açmak için aynı yerden **Enable workflow**.
 - **Alpaca sitesinde elle işlem yapma.** Sistem kendi defterini Alpaca ile karşılaştırıyor; elle yapılan bir işlem her gün "defter farkı" uyarısı üretir.
