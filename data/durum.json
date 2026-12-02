@@ -8,10 +8,53 @@
     "2026-12-02": [
       "swing_cikis",
       "swing_giris",
-      "orb"
+      "orb",
+      "spy_mom",
+      "spy_moc",
+      "gun_ici_kapat",
+      "aksam"
     ]
   },
-  "yarin": {},
-  "baslangic": null,
-  "son_deger": 10000.0
+  "yarin": {
+    "sinyal_gunu": "2026-12-02",
+    "rejim": "POZITIF",
+    "cikislar": {},
+    "adaylar": [
+      {
+        "sembol": "WMT",
+        "strateji": "6A",
+        "siralama": 8.791953455149198,
+        "atr": 2.9008547585519993,
+        "stop_kat": 3,
+        "neden": "RSI(2)=8.8 < 10 ve kapanış 126.64 > SMA200 118.71"
+      },
+      {
+        "sembol": "UPS",
+        "strateji": "6B",
+        "siralama": -1.0133815240308077,
+        "atr": 2.531134183642763,
+        "stop_kat": 2,
+        "neden": "Kapanış 117.76 > önceki 55 gün en yüksek 116.20 (oran 1.0134)"
+      },
+      {
+        "sembol": "SO",
+        "strateji": "6B",
+        "siralama": -1.0040837696335079,
+        "atr": 1.6584315185259109,
+        "stop_kat": 2,
+        "neden": "Kapanış 95.89 > önceki 55 gün en yüksek 95.50 (oran 1.0041)"
+      },
+      {
+        "sembol": "AMGN",
+        "strateji": "6B",
+        "siralama": -1.0024729328151951,
+        "atr": 12.489984978282722,
+        "stop_kat": 2,
+        "neden": "Kapanış 482.40 > önceki 55 gün en yüksek 481.21 (oran 1.0025)"
+      }
+    ]
+  },
+  "baslangic": "2026-12-02",
+  "son_deger": 10000.0,
+  "spy_baslangic": 738.86
 }
