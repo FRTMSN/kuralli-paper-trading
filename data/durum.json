@@ -1,0 +1,17 @@
+{
+  "nakit": 10000.0,
+  "zirve": 10000.0,
+  "gun_basi_deger": 10000.0,
+  "pozisyonlar": {},
+  "bekleyen": {},
+  "adimlar": {
+    "2026-12-02": [
+      "swing_cikis",
+      "swing_giris",
+      "orb"
+    ]
+  },
+  "yarin": {},
+  "baslangic": null,
+  "son_deger": 10000.0
+}
