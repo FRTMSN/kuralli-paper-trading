@@ -5,3 +5,4 @@ tarih,zaman,tur,mesaj
 2026-12-02,09:58:59,GECİKME,ORB planlanan 09:36:00 yerine 23 dk geç çalıştı
 2026-12-02,15:41:01,GECİKME,SPY momentum planlanan 15:30:00 yerine 11 dk geç çalıştı
 2026-12-03,,HATA,"sabah: APIError: {""code"":42210000,""market_price"":""261.16"",""message"":""stop price must be less than current price"",""stop_price"":""262.78""}"
+2026-12-03,09:58:09,GECİKME,ORB planlanan 09:36:00 yerine 22 dk geç çalıştı

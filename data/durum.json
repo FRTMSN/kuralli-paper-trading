@@ -1,34 +1,34 @@
 {
-  "nakit": 10000.0,
+  "nakit": 6380.429995,
   "zirve": 10000.0,
   "gun_basi_deger": 10000.0,
-  "pozisyonlar": {},
-  "bekleyen": {
-    "88e25f1e-57bf-47ae-a3ee-66f6f938f10d": {
-      "tip": "giris",
-      "sembol": "WMT",
+  "pozisyonlar": {
+    "WMT": {
       "strateji": "6A",
       "yon": "long",
       "adet": 11,
-      "referans": 125.29,
-      "stop": 116.587435724344,
-      "stop_kat": 3,
-      "atr": 2.9008547585519993,
+      "giris": 125.665455,
+      "stop": 116.96289072434399,
+      "stop_emir_id": "bb9a696e-fce4-4e2f-99e7-0d1671f6ffec",
+      "giris_zamani": "2026-12-03T09:33:26.471051-05:00",
+      "gun": 0,
+      "risk": 95.72820703221602,
       "neden": "RSI(2)=8.8 < 10 ve kapanış 126.64 > SMA200 118.71"
     },
-    "41ad51b4-24f1-48c5-8419-2611c33ceeb7": {
-      "tip": "giris",
-      "sembol": "UPS",
+    "UPS": {
       "strateji": "6B",
       "yon": "long",
       "adet": 19,
-      "referans": 117.76,
-      "stop": 112.69773163271448,
-      "stop_kat": 2,
-      "atr": 2.531134183642763,
+      "giris": 117.75,
+      "stop": 112.68773163271447,
+      "stop_emir_id": "8ff519dd-b4c6-49e5-a2f9-98b022f8a566",
+      "giris_zamani": "2026-12-03T09:31:41.233981-05:00",
+      "gun": 0,
+      "risk": 96.183098978425,
       "neden": "Kapanış 117.76 > önceki 55 gün en yüksek 116.20 (oran 1.0134)"
     }
   },
+  "bekleyen": {},
   "adimlar": {
     "2026-12-02": [
       "swing_cikis",
@@ -41,7 +41,8 @@
     ],
     "2026-12-03": [
       "swing_cikis",
-      "swing_giris"
+      "swing_giris",
+      "orb"
     ]
   },
   "yarin": {
