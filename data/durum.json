@@ -3,7 +3,32 @@
   "zirve": 10000.0,
   "gun_basi_deger": 10000.0,
   "pozisyonlar": {},
-  "bekleyen": {},
+  "bekleyen": {
+    "88e25f1e-57bf-47ae-a3ee-66f6f938f10d": {
+      "tip": "giris",
+      "sembol": "WMT",
+      "strateji": "6A",
+      "yon": "long",
+      "adet": 11,
+      "referans": 125.29,
+      "stop": 116.587435724344,
+      "stop_kat": 3,
+      "atr": 2.9008547585519993,
+      "neden": "RSI(2)=8.8 < 10 ve kapanış 126.64 > SMA200 118.71"
+    },
+    "41ad51b4-24f1-48c5-8419-2611c33ceeb7": {
+      "tip": "giris",
+      "sembol": "UPS",
+      "strateji": "6B",
+      "yon": "long",
+      "adet": 19,
+      "referans": 117.76,
+      "stop": 112.69773163271448,
+      "stop_kat": 2,
+      "atr": 2.531134183642763,
+      "neden": "Kapanış 117.76 > önceki 55 gün en yüksek 116.20 (oran 1.0134)"
+    }
+  },
   "adimlar": {
     "2026-12-02": [
       "swing_cikis",
@@ -13,6 +38,10 @@
       "spy_moc",
       "gun_ici_kapat",
       "aksam"
+    ],
+    "2026-12-03": [
+      "swing_cikis",
+      "swing_giris"
     ]
   },
   "yarin": {
