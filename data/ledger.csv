@@ -1,3 +1,5 @@
 zaman,sembol,strateji,islem,adet,emir_fiyati,fiyat,kayma_yuzde,emir_id,neden
 2026-12-03T09:33:26.471051-05:00,WMT,6A,al (giriş),11,125.29,125.665455,0.2997,88e25f1e-57bf-47ae-a3ee-66f6f938f10d,RSI(2)=8.8 < 10 ve kapanış 126.64 > SMA200 118.71
 2026-12-03T09:31:41.233981-05:00,UPS,6B,al (giriş),19,117.76,117.75,-0.0085,41ad51b4-24f1-48c5-8419-2611c33ceeb7,Kapanış 117.76 > önceki 55 gün en yüksek 116.20 (oran 1.0134)
+2026-12-03T15:30:02.835125-05:00,SPY,7B,sat (giriş),2,738.38,738.44,-0.0081,a9bb1a01-9511-43ad-8b13-b42e22cf1077,r1 = -0.443% (10:00 735.59 / önceki kapanış 738.86)
+2026-12-03T15:59:55.388441-05:00,SPY,7B,al (çıkış),1,,739.25,,812204d8-48ff-4746-8f1d-4fb8ff939f8b,Kapanış emri (MOC)

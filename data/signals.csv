@@ -10,3 +10,11 @@ tarih,zaman,strateji,sembol,tur,aciklama
 2026-12-03,09:30:10,6A,WMT,giriş emri,"11 adet @~125.29, stop 116.59; RSI(2)=8.8 < 10 ve kapanış 126.64 > SMA200 118.71"
 2026-12-03,09:30:10,6B,UPS,giriş emri,"19 adet @~117.76, stop 112.70; Kapanış 117.76 > önceki 55 gün en yüksek 116.20 (oran 1.0134)"
 2026-12-03,09:58:09,7A,-,atlandı,iş 10 dk'dan fazla gecikti — ORB bugün yapılmadı
+2026-12-03,15:30:00,7B,SPY,giriş emri,short 2 adet @~738.38; r1 = -0.443% (10:00 735.59 / önceki kapanış 738.86)
+2026-12-03,16:20:02,6A,GILD,yarın giriş adayı,RSI(2)=5.4 < 10 ve kapanış 171.80 > SMA200 142.21
+2026-12-03,16:20:02,6A,MSFT,yarın giriş adayı,RSI(2)=5.9 < 10 ve kapanış 467.11 > SMA200 445.29
+2026-12-03,16:20:02,6A,AAPL,yarın giriş adayı,RSI(2)=6.2 < 10 ve kapanış 346.85 > SMA200 306.18
+2026-12-03,16:20:02,6B,PANW,yarın giriş adayı,Kapanış 461.91 > önceki 55 gün en yüksek 432.32 (oran 1.0684)
+2026-12-03,16:20:02,6B,IBM,yarın giriş adayı,Kapanış 274.67 > önceki 55 gün en yüksek 258.09 (oran 1.0642)
+2026-12-03,16:20:02,6B,PG,yarın giriş adayı,Kapanış 175.15 > önceki 55 gün en yüksek 174.56 (oran 1.0034)
+2026-12-03,16:20:02,6B,RTX,yarın giriş adayı,Kapanış 205.49 > önceki 55 gün en yüksek 204.84 (oran 1.0032)
