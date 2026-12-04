@@ -40,7 +40,20 @@
       "neden": "r1 = -0.443% (10:00 735.59 / önceki kapanış 738.86)"
     }
   },
-  "bekleyen": {},
+  "bekleyen": {
+    "7e6cfce0-a3a2-439d-9e89-71c97fc6857f": {
+      "tip": "giris",
+      "sembol": "GILD",
+      "strateji": "6A",
+      "yon": "long",
+      "adet": 7,
+      "referans": 173.5,
+      "stop": 160.71333502472467,
+      "stop_kat": 3,
+      "atr": 4.262221658425113,
+      "neden": "RSI(2)=5.4 < 10 ve kapanış 171.80 > SMA200 142.21"
+    }
+  },
   "adimlar": {
     "2026-12-02": [
       "swing_cikis",
@@ -59,6 +72,10 @@
       "spy_moc",
       "gun_ici_kapat",
       "aksam"
+    ],
+    "2026-12-04": [
+      "swing_cikis",
+      "swing_giris"
     ]
   },
   "yarin": {
