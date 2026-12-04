@@ -30,3 +30,5 @@ tarih,zaman,strateji,sembol,tur,aciklama
 2026-12-04,09:36:00,7A,ABT,giriş emri,"long 5 adet, tetik 104.67, stop 104.36; RVOL 5.10, ilk 5 dk yeşil, ATR 3.14; açılış mumu üstüne buy-stop 104.67"
 2026-12-04,09:36:01,7A,JNJ,giriş emri,"short 2 adet, tetik 266.10, stop 266.75; RVOL 4.19, ilk 5 dk kırmızı, ATR 6.46; açılış mumu altına sell-stop 266.10"
 2026-12-04,09:36:01,7A,ORCL,giriş emri,"long 5 adet, tetik 102.45, stop 101.70; RVOL 3.86, ilk 5 dk yeşil, ATR 7.49; açılış mumu üstüne buy-stop 102.45"
+2026-12-04,15:30:00,7B,SPY,atlandı,SPY 7B'da tutuluyor (çakışma)
+2026-12-04,16:20:01,6A,GILD,yarın çıkış,Kapanış 174.92 > SMA(5) 174.07

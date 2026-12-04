@@ -10,3 +10,8 @@ tarih,zaman,tur,mesaj
 2026-12-03,16:20:02,MUTABAKAT,WMT: defter 11 / Alpaca 22.0 adet
 2026-12-03,16:20:02,MUTABAKAT,"Hesap değeri farkı: Alpaca 30,052.25 $ − beklenen 30,028.79 $ = +23.46 $"
 2026-12-04,,HATA,"sabah: APIError: {""code"":42210000,""market_price"":""96.6"",""message"":""stop price must be less than current price"",""stop_price"":""96.75""}"
+2026-12-04,16:20:00,HATA,SPY çıkış emri expired — pozisyon açık kaldı
+2026-12-04,16:20:01,MUTABAKAT,UPS: defter 19 / Alpaca 38.0 adet
+2026-12-04,16:20:01,MUTABAKAT,WMT: defter 11 / Alpaca 22.0 adet
+2026-12-04,16:20:01,MUTABAKAT,GILD: defter 7 / Alpaca 14.0 adet
+2026-12-04,16:20:01,MUTABAKAT,"Hesap değeri farkı: Alpaca 30,077.45 $ − beklenen 30,051.69 $ = +25.76 $"

@@ -1,7 +1,7 @@
 {
-  "nakit": 7118.0599950000005,
-  "zirve": 10028.789995,
-  "gun_basi_deger": 10028.789995,
+  "nakit": 5898.069993000001,
+  "zirve": 10051.689993000002,
+  "gun_basi_deger": 10051.689993000002,
   "pozisyonlar": {
     "WMT": {
       "strateji": "6A",
@@ -11,7 +11,7 @@
       "stop": 116.96289072434399,
       "stop_emir_id": "bb9a696e-fce4-4e2f-99e7-0d1671f6ffec",
       "giris_zamani": "2026-12-03T09:33:26.471051-05:00",
-      "gun": 1,
+      "gun": 2,
       "risk": 95.72820703221602,
       "neden": "RSI(2)=8.8 < 10 ve kapanış 126.64 > SMA200 118.71"
     },
@@ -23,7 +23,7 @@
       "stop": 112.68773163271447,
       "stop_emir_id": "8ff519dd-b4c6-49e5-a2f9-98b022f8a566",
       "giris_zamani": "2026-12-03T09:31:41.233981-05:00",
-      "gun": 1,
+      "gun": 2,
       "risk": 96.183098978425,
       "neden": "Kapanış 117.76 > önceki 55 gün en yüksek 116.20 (oran 1.0134)"
     },
@@ -33,27 +33,26 @@
       "adet": 1,
       "giris": 738.44,
       "stop": 742.1322,
-      "stop_emir_id": null,
+      "stop_emir_id": "c39846c0-13a4-419a-b6cf-e10f6321b544",
       "giris_zamani": "2026-12-03T15:30:02.835125-05:00",
       "gun": 0,
       "risk": 3.692199999999957,
       "neden": "r1 = -0.443% (10:00 735.59 / önceki kapanış 738.86)"
-    }
-  },
-  "bekleyen": {
-    "7e6cfce0-a3a2-439d-9e89-71c97fc6857f": {
-      "tip": "giris",
-      "sembol": "GILD",
+    },
+    "GILD": {
       "strateji": "6A",
       "yon": "long",
       "adet": 7,
-      "referans": 173.5,
-      "stop": 160.71333502472467,
-      "stop_kat": 3,
-      "atr": 4.262221658425113,
+      "giris": 174.284286,
+      "stop": 161.49762102472468,
+      "stop_emir_id": "a234c992-293c-4500-be6b-fdf66f2f5e0d",
+      "giris_zamani": "2026-12-04T09:33:15.838720-05:00",
+      "gun": 1,
+      "risk": 89.5066548269273,
       "neden": "RSI(2)=5.4 < 10 ve kapanış 171.80 > SMA200 142.21"
     }
   },
+  "bekleyen": {},
   "adimlar": {
     "2026-12-02": [
       "swing_cikis",
@@ -75,73 +74,22 @@
     ],
     "2026-12-04": [
       "swing_cikis",
-      "swing_giris"
+      "swing_giris",
+      "spy_mom",
+      "spy_moc",
+      "gun_ici_kapat",
+      "aksam"
     ]
   },
   "yarin": {
-    "sinyal_gunu": "2026-12-03",
-    "rejim": "POZITIF",
-    "cikislar": {},
-    "adaylar": [
-      {
-        "sembol": "GILD",
-        "strateji": "6A",
-        "siralama": 5.4486044579563355,
-        "atr": 4.262221658425113,
-        "stop_kat": 3,
-        "neden": "RSI(2)=5.4 < 10 ve kapanış 171.80 > SMA200 142.21"
-      },
-      {
-        "sembol": "MSFT",
-        "strateji": "6A",
-        "siralama": 5.9481854272316355,
-        "atr": 15.235819123307115,
-        "stop_kat": 3,
-        "neden": "RSI(2)=5.9 < 10 ve kapanış 467.11 > SMA200 445.29"
-      },
-      {
-        "sembol": "AAPL",
-        "strateji": "6A",
-        "siralama": 6.151943495149936,
-        "atr": 7.5836790134230565,
-        "stop_kat": 3,
-        "neden": "RSI(2)=6.2 < 10 ve kapanış 346.85 > SMA200 306.18"
-      },
-      {
-        "sembol": "PANW",
-        "strateji": "6B",
-        "siralama": -1.0684323136529232,
-        "atr": 23.811122476731487,
-        "stop_kat": 2,
-        "neden": "Kapanış 461.91 > önceki 55 gün en yüksek 432.32 (oran 1.0684)"
-      },
-      {
-        "sembol": "IBM",
-        "strateji": "6B",
-        "siralama": -1.0642411561858267,
-        "atr": 7.866342575969599,
-        "stop_kat": 2,
-        "neden": "Kapanış 274.67 > önceki 55 gün en yüksek 258.09 (oran 1.0642)"
-      },
-      {
-        "sembol": "PG",
-        "strateji": "6B",
-        "siralama": -1.0033799266727772,
-        "atr": 2.867835279436787,
-        "stop_kat": 2,
-        "neden": "Kapanış 175.15 > önceki 55 gün en yüksek 174.56 (oran 1.0034)"
-      },
-      {
-        "sembol": "RTX",
-        "strateji": "6B",
-        "siralama": -1.0031732083577427,
-        "atr": 4.570279597823667,
-        "stop_kat": 2,
-        "neden": "Kapanış 205.49 > önceki 55 gün en yüksek 204.84 (oran 1.0032)"
-      }
-    ]
+    "sinyal_gunu": "2026-12-04",
+    "rejim": "NEGATIF",
+    "cikislar": {
+      "GILD": "Kapanış 174.92 > SMA(5) 174.07"
+    },
+    "adaylar": []
   },
   "baslangic": "2026-12-02",
-  "son_deger": 10028.789995,
+  "son_deger": 10051.689993000002,
   "spy_baslangic": 738.86
 }
