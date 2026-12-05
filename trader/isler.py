@@ -80,6 +80,26 @@ class Isler:
             return False, "düşüş freni tetiklendi"
         return True, ""
 
+    def alpacada_var(self, sembol) -> str | None:
+        """Çift emir koruması: Alpaca'da bu hissede pozisyon ya da açık emir varsa nedenini döndürür."""
+        try:
+            poz, acik = self.br.sembol_durumu(sembol)
+        except Exception as e:  # noqa: BLE001
+            return f"Alpaca kontrolü yapılamadı ({e}); güvenlik için emir verilmedi"
+        if poz:
+            return f"Alpaca'da bu hissede zaten {poz:g} adet var (çift emir koruması)"
+        if acik:
+            return f"Alpaca'da bu hissede zaten {acik} açık emir var (çift emir koruması)"
+        return None
+
+    def guvenli_emir(self, fonk, *a, **kw):
+        """Emri gönderir; Alpaca reddederse işi çökertmez, olay yazar ve (None, []) döndürür."""
+        try:
+            return fonk(*a, **kw)
+        except Exception as e:  # noqa: BLE001
+            self.olay("HATA", f"emir verilemedi ({kw.get('aciklama', '')}): {e}")
+            return None, []
+
     def fren_tetikle(self, deger):
         if DURDUR.exists():
             return
@@ -107,9 +127,19 @@ class Isler:
                     self._giris_doldu(oid, m, e, fiyat, adet, zmn)
                 elif m["sembol"] in self.d["pozisyonlar"]:
                     self.defter.pozisyon_kapat(m["sembol"], fiyat, m.get("referans"), zmn, m["neden"], oid, adet)
+                    p = self.d["pozisyonlar"].get(m["sembol"])
+                    if p and e["durum"] != "filled" and not m.get("iptal_edildi"):
+                        self.olay("UYARI", f"{m['sembol']} çıkış emri kısmen doldu ({adet} adet); kalan "
+                                           f"{p['adet']} adet açık, stop yeniden konuyor")
+                        p.pop("cikis_bekliyor", None)
+                        self._stop_yeniden_koy(m["sembol"], p)
                 del bek[oid]
             elif e["durum"] in ("canceled", "expired", "rejected"):
-                if m["tip"] == "giris":
+                if m.get("iptal_edildi"):      # bizim iptal ettiğimiz (yeniden denenecek) çıkış emri
+                    p = self.d["pozisyonlar"].get(m["sembol"])
+                    if p:
+                        p.pop("cikis_bekliyor", None)
+                elif m["tip"] == "giris":
                     self.sinyal(m["strateji"], m["sembol"], "tetiklenmedi",
                                 f"giriş emri {e['durum']} (dolmadı)")
                 else:
@@ -170,6 +200,19 @@ class Isler:
             self.bekle(acilis - timedelta(minutes=20), "swing çıkış")
             self.swing_cikislari(acilis)
             self.defter.isaretle(self.t, "swing_cikis")
+
+        if not self.defter.yapildi(self.t, "devreden_kapat"):
+            self.bekle(acilis + timedelta(seconds=5), "açılış kontrolleri")
+            devreden = [s for s, p in self.d["pozisyonlar"].items()
+                        if p["strateji"].startswith("7") and str(p["giris_zamani"])[:10] < self.t]
+            if devreden:
+                self.olay("UYARI", f"Önceki günden kalan gün içi pozisyon: {', '.join(devreden)} — açılışta kapatılıyor")
+                self.kapat_dogrula(devreden, "Önceki günden kalan gün içi pozisyon — açılışta kapatıldı", "devreden")
+            self.defter.isaretle(self.t, "devreden_kapat")
+
+        if not self.defter.yapildi(self.t, "mutabakat_duzelt"):
+            self.mutabakat_duzelt()
+            self.defter.isaretle(self.t, "mutabakat_duzelt")
 
         if sw and not self.defter.yapildi(self.t, "swing_giris"):
             self.bekle(acilis + timedelta(seconds=5), "swing giriş")
@@ -263,14 +306,21 @@ class Isler:
             strat = next(a.strateji for a in adaylar if a.sembol == s)
             self.sinyal(strat, s, "atlandı", n)
         for e in emirler:
-            oid, _ = self.br.piyasa_emri(e.sembol, e.adet, "buy", "gtc", stop=e.stop,
-                                         aciklama=f"{e.sembol} {e.strateji} giriş {e.adet} adet, stop {e.stop:.2f}")
+            engel = self.alpacada_var(e.sembol)
+            if engel:
+                self.sinyal(e.strateji, e.sembol, "atlandı", engel)
+                continue
+            oid, _ = self.guvenli_emir(self.br.piyasa_emri, e.sembol, e.adet, "buy", "gtc", stop=e.stop,
+                                       aciklama=f"{e.sembol} {e.strateji} giriş {e.adet} adet, stop {e.stop:.2f}",
+                                       anahtar=f"{self.t}-{e.strateji}-{e.sembol}-giris")
+            if not oid:
+                continue
             self.d["bekleyen"][oid] = dict(tip="giris", sembol=e.sembol, strateji=e.strateji, yon="long", adet=e.adet,
                                            referans=e.referans_fiyat, stop=e.stop, stop_kat=e.stop_kat, atr=e.atr,
                                            neden=e.neden)
             self.sinyal(e.strateji, e.sembol, "giriş emri",
                         f"{e.adet} adet @~{e.referans_fiyat:.2f}, stop {e.stop:.2f}; {e.neden}")
-        self.defter.kaydet()
+            self.defter.kaydet()
         if not self.kuru and emirler:
             time.sleep(10)
             self.senkronize()
@@ -360,14 +410,22 @@ class Isler:
             if not bolum_limitine_sigar(gun_ici_deger, e.adet * e.giris, hesap, self.cfg["sermaye"]["gun_ici_pay"]):
                 self.sinyal(gi.ORB, a.sembol, "atlandı", "gün içi bölüm limiti (%50)")
                 continue
-            gun_ici_deger += e.adet * e.giris
+            engel = self.alpacada_var(e.sembol)
+            if engel:
+                self.sinyal(gi.ORB, e.sembol, "atlandı", engel)
+                continue
             yon = "buy" if e.yon == "long" else "sell"
-            oid, _ = self.br.stop_giris_emri(e.sembol, e.adet, yon, e.giris, e.stop,
-                                             aciklama=f"{e.sembol} ORB {e.yon} {e.adet} @ {e.giris:.2f}, stop {e.stop:.2f}")
+            oid, _ = self.guvenli_emir(self.br.stop_giris_emri, e.sembol, e.adet, yon, e.giris, e.stop,
+                                       aciklama=f"{e.sembol} ORB {e.yon} {e.adet} @ {e.giris:.2f}, stop {e.stop:.2f}",
+                                       anahtar=f"{self.t}-{gi.ORB}-{e.sembol}-giris")
+            if not oid:
+                self.sinyal(gi.ORB, e.sembol, "atlandı", "Alpaca emri kabul etmedi (fiyat tetiği çoktan geçmiş olabilir)")
+                continue
+            gun_ici_deger += e.adet * e.giris
             self.d["bekleyen"][oid] = dict(tip="giris", sembol=e.sembol, strateji=gi.ORB, yon=e.yon, adet=e.adet,
                                            referans=e.giris, stop=e.stop, neden=e.neden)
             self.sinyal(gi.ORB, e.sembol, "giriş emri", f"{e.yon} {e.adet} adet, tetik {e.giris:.2f}, stop {e.stop:.2f}; {e.neden}")
-        self.defter.kaydet()
+            self.defter.kaydet()
 
     # ------------------------------------------------------------ ÖĞLEDEN SONRA
     def ogleden_sonra(self):
@@ -433,9 +491,15 @@ class Isler:
         if not bolum_limitine_sigar(self.defter.bolum_degeri("gun_ici", self.poz_fiyatlari()), e.adet * fiyat,
                                     hesap, self.cfg["sermaye"]["gun_ici_pay"]):
             return self.sinyal(gi.SPY_MOM, "SPY", "atlandı", "gün içi bölüm limiti (%50)")
+        engel = self.alpacada_var("SPY")
+        if engel:
+            return self.sinyal(gi.SPY_MOM, "SPY", "atlandı", engel)
         yon = "buy" if e.yon == "long" else "sell"
-        oid, _ = self.br.piyasa_emri("SPY", e.adet, yon, "day", stop=e.stop,
-                                     aciklama=f"SPY 7B {e.yon} {e.adet} adet, stop {e.stop:.2f}")
+        oid, _ = self.guvenli_emir(self.br.piyasa_emri, "SPY", e.adet, yon, "day", stop=e.stop,
+                                   aciklama=f"SPY 7B {e.yon} {e.adet} adet, stop {e.stop:.2f}",
+                                   anahtar=f"{self.t}-{gi.SPY_MOM}-SPY-giris")
+        if not oid:
+            return
         self.d["bekleyen"][oid] = dict(tip="giris", sembol="SPY", strateji=gi.SPY_MOM, yon=e.yon, adet=e.adet,
                                        referans=fiyat, stop=e.stop, stop_oran=m["stop_orani"], neden=e.neden)
         self.sinyal(gi.SPY_MOM, "SPY", "giriş emri", f"{e.yon} {e.adet} adet @~{fiyat:.2f}; {e.neden}")
@@ -445,43 +509,149 @@ class Isler:
             self.senkronize()
 
     def gun_ici_kapat(self, kapanis):
+        """Gün içi (7A ORB + 7B SPY) pozisyonları kapanıştan 10 dk önce piyasa emriyle kapatır, dolduğunu doğrular.
+
+        Not: 7B önce MOC (kapanış emri) ile kapatılıyordu; Alpaca paper MOC emirlerini 3 ve 4 Aralık'ta
+        kısmen / hiç doldurmadı. Bu yüzden 7B de ORB gibi 15:50'de piyasa emriyle kapatılır ve doğrulanır.
+        """
         dk = self.cfg["gun_ici"]["kapanis_oncesi_dk"]
-        # 7B: kapanış emri (MOC) en geç 15:50'de girilebilir → 1 dk önce
-        if not self.defter.yapildi(self.t, "spy_moc"):
-            self.bekle(kapanis - timedelta(minutes=dk + 1), "7B kapanış emri")
-            self.senkronize()
-            for s, p in list(self.d["pozisyonlar"].items()):
-                if p["strateji"] == gi.SPY_MOM:
-                    if p.get("stop_emir_id"):
-                        self.br.iptal(p["stop_emir_id"])
-                        p["stop_emir_id"] = None
-                    yon = "sell" if p["yon"] == "long" else "buy"
-                    oid, _ = self.br.piyasa_emri(s, p["adet"], yon, "cls", aciklama=f"{s} 7B kapanış emri (MOC)")
-                    self.d["bekleyen"][oid] = dict(tip="cikis", sembol=s, strateji=p["strateji"], referans=None,
-                                                   neden="Kapanış emri (MOC)")
-            self.defter.isaretle(self.t, "spy_moc")
         self.bekle(kapanis - timedelta(minutes=dk), "gün içi kapatma")
+        if self.saat.simdi() > kapanis - timedelta(minutes=1) and not self.kuru:
+            acik = [s for s, p in self.d["pozisyonlar"].items() if p["strateji"].startswith("7")]
+            if acik:
+                self.olay("TANIMSIZ DURUM", f"İş kapanıştan sonra çalıştı; gün içi pozisyon(lar) {', '.join(acik)} "
+                                            "yarın açılışta kapatılacak (stopları sunucuda)")
+            return
         for oid, m in list(self.d["bekleyen"].items()):
-            if m["tip"] == "giris" and m["strateji"] == gi.ORB:
+            if m["tip"] == "giris" and str(m["strateji"]).startswith("7"):
                 self.br.iptal(oid)
         if not self.kuru:
             time.sleep(3)
         self.senkronize()
-        acik = [s for s, p in self.d["pozisyonlar"].items() if p["strateji"] == gi.ORB]
-        fiyat = self.br.son_fiyatlar(acik) if acik else {}
-        for s in acik:
-            p = self.d["pozisyonlar"][s]
-            if p.get("stop_emir_id"):
-                self.br.iptal(p["stop_emir_id"])
-                p["stop_emir_id"] = None
-            yon = "sell" if p["yon"] == "long" else "buy"
-            oid, _ = self.br.piyasa_emri(s, p["adet"], yon, "day", aciklama=f"{s} ORB gün sonu kapatma")
-            self.d["bekleyen"][oid] = dict(tip="cikis", sembol=s, strateji=gi.ORB, referans=fiyat.get(s),
-                                           neden=f"Gün sonu kapatma ({(kapanis - timedelta(minutes=dk)):%H:%M})")
-        self.defter.kaydet()
-        if not self.kuru:
-            time.sleep(10)
+        acik = [s for s, p in self.d["pozisyonlar"].items() if p["strateji"].startswith("7")]
+        if acik:
+            self.kapat_dogrula(acik, f"Gün sonu kapatma ({(kapanis - timedelta(minutes=dk)):%H:%M})", "gunsonu",
+                               son_an=kapanis - timedelta(minutes=1))
+
+    def kapat_dogrula(self, semboller, neden, etiket, son_an=None, deneme_sayisi=3) -> bool:
+        """Pozisyonları piyasa emriyle kapatır. Dolmayan ya da kısmen dolan kısım için emri iptal edip
+        kalan adetle yeniden dener (en fazla 3 kez). Kapanmayan kalırsa stopu yeniden koyar ve bildirir."""
+        for deneme in range(1, deneme_sayisi + 1):
+            kalan = [s for s in semboller if s in self.d["pozisyonlar"]]
+            if not kalan:
+                return True
+            if son_an and self.saat.simdi() > son_an and not self.kuru:
+                break
+            # bu hisselerdeki eski çıkış emirlerini ve stopları kaldır
+            for oid, m in list(self.d["bekleyen"].items()):
+                if m["tip"] == "cikis" and m["sembol"] in kalan:
+                    m["iptal_edildi"] = True
+                    self.br.iptal(oid)
+            for s in kalan:
+                p = self.d["pozisyonlar"][s]
+                if p.get("stop_emir_id"):
+                    self.br.iptal(p["stop_emir_id"])
+            if not self.kuru:
+                time.sleep(2)
+                self.senkronize()        # iptal sırasında dolan stop/kısmi dolum varsa deftere işle
+            for s in kalan:
+                if s in self.d["pozisyonlar"]:
+                    self.d["pozisyonlar"][s]["stop_emir_id"] = None
+            kalan = [s for s in kalan if s in self.d["pozisyonlar"]]
+            try:
+                alp = self.br.pozisyonlar() if not self.kuru else {}
+                fiyat = self.br.son_fiyatlar(kalan) if kalan else {}
+            except Exception as e:  # noqa: BLE001
+                self.olay("HATA", f"Alpaca pozisyon/fiyat bilgisi alınamadı: {e}")
+                alp, fiyat = None, {}
+            for s in kalan:
+                p = self.d["pozisyonlar"][s]
+                adet = p["adet"]
+                if alp is not None and not self.kuru:
+                    a = alp.get(s, 0.0) * ISARET[p["yon"]]
+                    if a <= 0:
+                        self.olay("TANIMSIZ DURUM", f"{s}: defterde {adet} adet var ama Alpaca'da pozisyon yok — emir verilmedi")
+                        continue
+                    adet = int(min(adet, a))
+                yon = "sell" if p["yon"] == "long" else "buy"
+                oid, _ = self.guvenli_emir(self.br.piyasa_emri, s, adet, yon, "day",
+                                           aciklama=f"{s} {p['strateji']} kapatma ({etiket}, deneme {deneme})",
+                                           anahtar=f"{self.t}-{etiket}-{s}-cikis-{deneme}")
+                if oid:
+                    self.d["bekleyen"][oid] = dict(tip="cikis", sembol=s, strateji=p["strateji"],
+                                                   referans=fiyat.get(s), neden=neden, adet=adet)
+                    p["cikis_bekliyor"] = oid
+            self.defter.kaydet()
+            if self.kuru:
+                return True
+            time.sleep(15)
             self.senkronize()
+        kalan = [s for s in semboller if s in self.d["pozisyonlar"]]
+        for s in kalan:
+            p = self.d["pozisyonlar"][s]
+            for oid, m in list(self.d["bekleyen"].items()):
+                if m["tip"] == "cikis" and m["sembol"] == s:
+                    m["iptal_edildi"] = True
+                    self.br.iptal(oid)
+            time.sleep(2)
+            self.senkronize()
+            if s in self.d["pozisyonlar"]:
+                p.pop("cikis_bekliyor", None)
+                self.olay("HATA", f"{s} kapatılamadı ({neden}) — stop yeniden kondu, yarın açılışta tekrar denenecek")
+                if not p.get("stop_emir_id"):
+                    try:
+                        self._stop_yeniden_koy(s, p)
+                    except Exception as e:  # noqa: BLE001
+                        self.olay("HATA", f"{s} stop yeniden konamadı: {e}")
+        self.defter.kaydet()
+        return not kalan
+
+    def mutabakat_duzelt(self):
+        """Her sabah: defter (asıl kayıt) ile Alpaca'yı eşitler.
+        - Defterde olmayan açık emirleri (ör. iş iki kez çalıştıysa fazladan stoplar) iptal eder.
+        - Alpaca'da defterden FAZLA hisse varsa fazlasını piyasa emriyle kapatır.
+        - Alpaca'da defterden AZ hisse varsa dokunmaz, TANIMSIZ DURUM bildirir."""
+        if self.kuru:
+            return
+        self.senkronize()
+        bilinen = set(self.d["bekleyen"]) | {p.get("stop_emir_id") for p in self.d["pozisyonlar"].values()}
+        try:
+            acik = self.br.acik_emirler()
+        except Exception as e:  # noqa: BLE001
+            return self.olay("HATA", f"Alpaca açık emirleri okunamadı: {e}")
+        for o in acik:
+            if o["ust"] in bilinen:
+                bilinen.add(o["id"])
+        iptal = [o for o in acik if o["id"] not in bilinen and o["ust"] not in bilinen]
+        for o in iptal:
+            self.br.iptal(o["id"])
+            self.olay("DÜZELTME", f"{o['sembol']}: defterde olmayan fazla emir iptal edildi "
+                                  f"({o['tip']} {o['yon']} {o['adet']:g} adet)")
+        if iptal:
+            time.sleep(3)
+        alp = self.br.pozisyonlar()
+        bizim = {s: ISARET[p["yon"]] * p["adet"] for s, p in self.d["pozisyonlar"].items()}
+        bekleyen_sembol = {m["sembol"] for m in self.d["bekleyen"].values()}
+        for s in sorted(set(alp) | set(bizim)):
+            a, b = alp.get(s, 0.0), bizim.get(s, 0)
+            fark = a - b
+            if abs(fark) < 1e-6:
+                continue
+            if s in bekleyen_sembol:
+                self.olay("UYARI", f"{s}: Alpaca {a:g} / defter {b:g} — bekleyen emir var, bugün düzeltilmedi")
+                continue
+            if b == 0 or (a * b > 0 and abs(a) > abs(b)):
+                yon = "sell" if fark > 0 else "buy"
+                oid, _ = self.guvenli_emir(self.br.piyasa_emri, s, int(abs(fark)), yon, "day",
+                                           aciklama=f"{s} mutabakat düzeltmesi {abs(fark):g} adet",
+                                           anahtar=f"{self.t}-duzeltme-{s}")
+                if oid:
+                    self.olay("DÜZELTME", f"{s}: Alpaca {a:g} / defter {b:g} adet → fazla {abs(fark):g} adet "
+                                          f"{'satıldı' if yon == 'sell' else 'geri alındı'}")
+                    self.d["fark_baz_sifirla"] = True
+            else:
+                self.olay("TANIMSIZ DURUM", f"{s}: Alpaca {a:g} / defter {b:g} adet — otomatik düzeltilmedi")
+        self.defter.kaydet()
 
     # ------------------------------------------------------------ AKŞAM
     def swing_verisi(self, bit: datetime, sinyal_gunu: date):
@@ -543,6 +713,10 @@ class Isler:
                 if abs(bizim.get(s, 0) - alp_poz.get(s, 0)) > 1e-6:
                     self.olay("MUTABAKAT", f"{s}: defter {bizim.get(s, 0)} / Alpaca {alp_poz.get(s, 0)} adet")
             beklenen = sanal + self.cfg["sermaye"]["alpaca_paper_bakiye"] - self.cfg["sermaye"]["sanal_baslangic"]
+            if self.d.pop("fark_baz_sifirla", False):
+                # Düzeltme günü: fazladan alınıp satılan hisselerin kâr/zararı defterde yok → yeni taban
+                self.d["hesap_farki_baz"] = round(alp - beklenen, 2)
+            beklenen += self.d.get("hesap_farki_baz", 0.0)
             if self.d.get("baslangic") and abs(alp - beklenen) > 1.0:
                 self.olay("MUTABAKAT", f"Hesap değeri farkı: Alpaca {alp:,.2f} $ − beklenen {beklenen:,.2f} $ "
                                        f"= {alp - beklenen:+,.2f} $")

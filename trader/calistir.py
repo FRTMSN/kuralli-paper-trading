@@ -27,6 +27,7 @@ def main():
     if cfg["mode"] == "live":
         cfg["risk"]["islem_basina_risk"] = cfg["risk"]["canli_ilk_ay_risk"]
     from .isler import Isler
+    i = None
     try:
         tarih = date.fromisoformat(arg.tarih) if arg.tarih else None
         i = Isler(cfg, kuru=arg.kuru, tarih=tarih)
@@ -37,6 +38,11 @@ def main():
     except Exception as e:  # noqa: BLE001
         iz = traceback.format_exc()
         print(iz, flush=True)
+        if i is not None:
+            try:   # o ana kadar verilen emirler kaybolmasın: defteri kaydet (yedek iş aynı emri tekrar vermesin)
+                i.defter.kaydet()
+            except Exception:  # noqa: BLE001
+                pass
         try:
             from .defter import Defter
             Defter(KOK / ("kuru" if arg.kuru else "data"), cfg).olay(date.today().isoformat(), "", "HATA",

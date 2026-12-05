@@ -19,6 +19,8 @@ jobs:
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # tetiklendiği andaki eski kopya değil, en güncel defter (aynı emir iki kez verilmesin)
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

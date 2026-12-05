@@ -114,27 +114,38 @@ class Broker:
             self.kuru_emirler.append({"id": sahte, "aciklama": aciklama})
             self.gunluk(f"[KURU] emir gönderilmedi: {aciklama}")
             return sahte, []
-        o = self.t.submit_order(istek)
+        try:
+            o = self.t.submit_order(istek)
+        except Exception as e:  # noqa: BLE001
+            # Aynı anahtarlı emir daha önce gönderilmişse (iş iki kez çalıştıysa) yenisini açma, eskisini döndür.
+            if getattr(istek, "client_order_id", None) and "client_order_id" in str(e) and "unique" in str(e):
+                o = self.t.get_order_by_client_id(istek.client_order_id)
+                self.gunluk(f"Emir zaten gönderilmiş (tekrar gönderilmedi): {aciklama} → {o.id}")
+                return str(o.id), [str(b.id) for b in (o.legs or [])]
+            raise
         self.gunluk(f"Emir gönderildi: {aciklama} → {o.id}")
         bacaklar = [str(b.id) for b in (o.legs or [])]
         return str(o.id), bacaklar
 
-    def piyasa_emri(self, sembol, adet, yon, tif="day", stop=None, aciklama=""):
+    def piyasa_emri(self, sembol, adet, yon, tif="day", stop=None, aciklama="", anahtar=None):
         """yon: 'buy'|'sell'. stop verilirse OTO ile sunucuya stop emri bağlanır."""
         from alpaca.trading.enums import OrderClass, OrderSide, TimeInForce
         from alpaca.trading.requests import MarketOrderRequest, StopLossRequest
         kw = dict(symbol=sembol, qty=adet, side=OrderSide(yon), time_in_force=TimeInForce(tif))
+        if anahtar:
+            kw["client_order_id"] = anahtar[:120]
         if stop is not None:
             kw.update(order_class=OrderClass.OTO, stop_loss=StopLossRequest(stop_price=round(stop, 2)))
         return self._gonder(MarketOrderRequest(**kw), aciklama or f"{yon} {adet} {sembol} piyasa ({tif})")
 
-    def stop_giris_emri(self, sembol, adet, yon, tetik, stop, aciklama=""):
+    def stop_giris_emri(self, sembol, adet, yon, tetik, stop, aciklama="", anahtar=None):
         """ORB: tetik fiyatında stop-giriş + OTO stop-zarar, gün sonunda geçersiz."""
         from alpaca.trading.enums import OrderClass, OrderSide, TimeInForce
         from alpaca.trading.requests import StopLossRequest, StopOrderRequest
         istek = StopOrderRequest(symbol=sembol, qty=adet, side=OrderSide(yon), time_in_force=TimeInForce.DAY,
                                  stop_price=round(tetik, 2), order_class=OrderClass.OTO,
-                                 stop_loss=StopLossRequest(stop_price=round(stop, 2)))
+                                 stop_loss=StopLossRequest(stop_price=round(stop, 2)),
+                                 client_order_id=anahtar[:120] if anahtar else None)
         return self._gonder(istek, aciklama or f"{yon} {adet} {sembol} stop-giriş {tetik:.2f} / stop {stop:.2f}")
 
     def stop_emri(self, sembol, adet, yon, stop, tif="gtc", aciklama=""):
@@ -160,6 +171,29 @@ class Broker:
             self.t.cancel_order_by_id(emir_id)
         except Exception as e:  # noqa: BLE001 — zaten dolmuş/iptal olabilir
             self.gunluk(f"İptal edilemedi {emir_id}: {e}")
+
+    def sembol_durumu(self, sembol) -> tuple[float, int]:
+        """Alpaca'da bu hissede (pozisyon adedi, açık emir sayısı). Çift emir koruması için."""
+        if self.kuru:
+            return 0.0, 0
+        from alpaca.trading.enums import QueryOrderStatus
+        from alpaca.trading.requests import GetOrdersRequest
+        poz = self.pozisyonlar().get(sembol, 0.0)
+        acik = self.t.get_orders(GetOrdersRequest(status=QueryOrderStatus.OPEN, symbols=[sembol]))
+        return poz, len(acik)
+
+    def acik_emirler(self) -> list[dict]:
+        """Tüm açık emirler (bacaklar dahil)."""
+        if self.kuru:
+            return []
+        from alpaca.trading.enums import QueryOrderStatus
+        from alpaca.trading.requests import GetOrdersRequest
+        sonuc = []
+        for o in self.t.get_orders(GetOrdersRequest(status=QueryOrderStatus.OPEN, nested=True, limit=500)):
+            for x in [o] + list(o.legs or []):
+                sonuc.append(dict(id=str(x.id), sembol=x.symbol, yon=x.side.value, adet=float(x.qty or 0),
+                                  tip=x.type.value, ust=str(o.id) if x is not o else None))
+        return sonuc
 
     def emir(self, emir_id):
         """Emir durumu: dict(durum, dolan_adet, ort_fiyat, dolum_zamani, bacaklar)."""

@@ -92,18 +92,25 @@ def sorunlari_cevir(olaylar: list[dict]) -> tuple[list[str], bool]:
         t, m = o["tur"], str(o["mesaj"])
         if t == "HATA" and "stop price must be" in m:
             cumle.append("Bir gün içi emri, fiyat çok hızlı hareket ettiği için verilemedi (zararsız, işlem atlandı).")
+        elif t == "HATA" and "kapatılamadı" in m:
+            cumle.append(f"Bir pozisyon gün sonunda kapatılamadı; stopu kondu, yarın açılışta tekrar denenecek. ({h(m[:60])})")
         elif t == "HATA" and "expired" in m:
             cumle.append(f"Bir kapanış emri gerçekleşmedi, pozisyon açık kaldı. ({h(m[:80])})")
             aksiyon = True
         elif t == "HATA":
             cumle.append(f"Bir adım hata verdi: {h(m[:90])}")
             aksiyon = True
+        elif t == "TANIMSIZ DURUM" and "yarın açılışta kapatılacak" in m:
+            cumle.append("GitHub işi kapanıştan sonra başlattı; gün içi pozisyon yarın açılışta kapatılacak (stopu duruyor).")
         elif t == "TANIMSIZ DURUM":
             cumle.append(f"Kurallarda tanımlı olmayan bir durum oluştu, işlem yapılmadı: {h(m[:90])}")
             aksiyon = True
         elif t == "FREN":
             cumle.append("🚨 Hesap zirveden %10 düştü, sistem yeni işlem açmayı DURDURDU.")
             aksiyon = True
+    duz = [o for o in olaylar if o["tur"] == "DÜZELTME"]
+    if duz:
+        cumle.append(f"Sistem defteri ile Alpaca arasındaki {len(duz)} farkı kendisi düzeltti (fazla emir/hisse temizlendi).")
     mut = [o for o in olaylar if o["tur"] == "MUTABAKAT"]
     if mut:
         adet = [o for o in mut if "adet" in str(o["mesaj"])]
