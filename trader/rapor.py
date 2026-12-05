@@ -158,24 +158,8 @@ def uret(klasor: Path, cfg: dict, d: dict, kapanis: dict, gun: date, parmak: str
     # ---- Telegram
     repo = os.environ.get("GITHUB_REPOSITORY", "")
     url = f"https://{repo.split('/')[0]}.github.io/{repo.split('/')[1]}/" if "/" in repo else "(panel adresi kurulumdan sonra)"
-    sorun = [o for o in olaylar if o["tur"] in ("HATA", "MUTABAKAT", "TANIMSIZ DURUM", "FREN", "UYARI", "GECİKME")]
-    h = html.escape
-    satirlar = [
-        f"📊 <b>Günlük rapor — {tr_tarih(gun)}</b>" + (" (KURU ÇALIŞTIRMA)" if panel_yolu.name == "index.html" and "kuru" in str(panel_yolu) else ""),
-        f"Hesap: <b>{para(deger)}</b> (gün {para(gkz, True)} / {yuzde(veri['gkz_y'])})",
-        f"Başlangıçtan: {para(deger - bas, True)} ({yuzde(deger / bas - 1)}) · SPY: {yuzde(spy_get)}",
-        f"Zirveden düşüş: {yuzde(dusus)} · Rejim: <b>{h(rejim)}</b>",
-        f"Bugün kapanan: {len(bugun_kapanan)} işlem ({para(float(bugun_kapanan.kar_zarar.sum()) if len(bugun_kapanan) else 0.0, True)})",
-        f"Açık pozisyon: {len(acik)} · Yarın: {len(yarin.get('cikislar', {}))} çıkış, {len(yarin.get('adaylar', []))} giriş adayı",
-    ]
-    for x in islem_satir[:8]:
-        kz = "" if x["kz"] is None else f" {para(x['kz'], True)} ({x['r']:+.2f}R)"
-        satirlar.append(f"• {x['saat']} {h(x['sembol'])} {x['strateji']} {x['yon']}{kz}")
-    if veri["durdu"]:
-        satirlar.append("🚨 DÜŞÜŞ FRENİ AKTİF — yeni işlem açılmıyor")
-    satirlar.append("Sağlık: ✅ sorun yok" if not sorun else f"Sağlık: ⚠️ {len(sorun)} uyarı — panele bak")
-    if gun.weekday() == 4 and hafta:
-        w = hafta[-1]
-        satirlar.append(f"📅 Hafta ({w['hafta']}): {para(w['kz'], True)} ({yuzde(w['getiri'])})")
-    satirlar.append(f"Panel: {url}")
-    return {"telegram": "\n".join(satirlar), "veri": veri}
+    from . import sade
+    hafta_sonu = hafta[-1] if gun.weekday() == 4 and hafta else None
+    metin = sade.aksam_mesaji(veri, gun, url, hafta_sonu, "kuru" in str(panel_yolu))
+    return {"telegram": metin, "veri": veri}
+

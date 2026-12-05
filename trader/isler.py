@@ -191,26 +191,23 @@ class Isler:
             self.sabah_ozeti()
 
     def sabah_ozeti(self):
-        """Sabah adımları bitince Telegram'a kısa özet."""
-        import html
+        """Sabah adımları bitince Telegram'a sade özet."""
+        from . import sade
         yol = self.klasor / "signals.csv"
         sig = pd.read_csv(yol) if yol.exists() else pd.DataFrame(columns=["tarih", "tur"])
         sig = sig[sig.tarih == self.t]
-        emir = sig[sig.tur.isin(["giriş emri", "çıkış emri"])]
-        atl = sig[sig.tur == "atlandı"]
-        ola = pd.read_csv(self.klasor / "olaylar.csv")
-        ola = ola[(ola.tarih == self.t) & ola.tur.isin(["HATA", "GECİKME", "TANIMSIZ DURUM", "UYARI", "MUTABAKAT"])]
-        s = [f"🌅 <b>Sabah özeti — {self.t}</b>"]
-        if len(emir):
-            s += [f"• {r.strateji} {html.escape(str(r.sembol))}: {html.escape(r.tur)} — "
-                  f"{html.escape(str(r.aciklama))[:110]}" for r in emir.itertuples()]
-        else:
-            s.append("Bugün sabah emri yok.")
-        if len(atl):
-            s.append(f"Atlanan sinyal: {len(atl)} (ayrıntı akşam raporunda)")
-        s.append("Sağlık: ✅" if not len(ola) else
-                 "Sağlık: ⚠️ " + "; ".join(html.escape(str(m))[:90] for m in ola.mesaj.head(3)))
-        telegram.gonder("\n".join(s), self.kuru)
+        emir = sig[sig.tur.isin(["giriş emri", "çıkış emri"])].to_dict("records")
+        atl = sig[sig.tur == "atlandı"].to_dict("records")
+        oy = self.klasor / "olaylar.csv"
+        ola = pd.read_csv(oy) if oy.exists() else pd.DataFrame(columns=["tarih", "zaman", "tur", "mesaj"])
+        ola = ola[ola.tarih == self.t]
+        olaylar = [dict(tur=r.tur, mesaj=r.mesaj) for r in ola.itertuples()]
+        iy = self.klasor / "islemler.csv"
+        isl = pd.read_csv(iy) if iy.exists() else pd.DataFrame(columns=["cikis_zamani"])
+        kapanan = isl[isl.cikis_zamani.astype(str).str[:10] == self.t].to_dict("records")
+        metin = sade.sabah_mesaji(date.fromisoformat(self.t), emir, atl, self.d["pozisyonlar"],
+                                  self.d["bekleyen"], kapanan, olaylar)
+        telegram.gonder(metin, self.kuru)
 
     def swing_cikislari(self, acilis):
         cikislar = self.d.get("yarin", {}).get("cikislar", {})
