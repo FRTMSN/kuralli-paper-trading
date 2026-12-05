@@ -18,6 +18,12 @@
 - 2026-12-05: Kullanıcı çift emir düzeltmesini onayladı; fazla GILD 7 adet + fazla stopların temizlenmesini istedi
   (UPS/WMT fazlası da aynı mantıkla temizlenir) → isler.mutabakat_duzelt
 - 2026-12-05: 7B çıkışı MOC yerine 15:50 piyasa emri (Alpaca paper MOC'u kısmen/hiç doldurmadı)
+- 2026-12-06: Kullanıcı sade raporları ONAYLADI ("başarılı, anlaşılır, böyle devam"). Çalışma biçimi:
+  hata olunca ve kâr gelmeyince Telegram haber verir (⚠️ Dikkat + 📉 Performans uyarısı → trader/sade.py);
+  kullanıcı Claude'a hata/performans analizi ve revizyon isteyecek. Her analizde: data/olaylar.csv,
+  islemler.csv, equity.csv, GitHub Actions logları (gh run list/view) incelenir; bulgu ve çözüm "Sorunlar" bölümüne.
+  NOT: Kural parametreleri (config.yaml) deneme ayında donuk — performans revizyonu kural değiştirecekse
+  önce kullanıcıya sor; teknik hata düzeltmeleri serbest.
 
 ## Tamamlananlar
 - 2026-11-30: kurallar, göstergeler, risk, backtest (rapor/backtest_raporu.html)

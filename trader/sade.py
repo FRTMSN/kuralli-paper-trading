@@ -142,6 +142,27 @@ def _saglik(olaylar: list[dict], durdu: bool) -> list[str]:
     return s
 
 
+def performans_uyarilari(v: dict) -> list[str]:
+    """Kâr gelmiyorsa ya da kayıp birikiyorsa kullanıcıyı uyaran sade cümleler."""
+    kz = [float(x) for x in v.get("egri", {}).get("kz", [])]
+    u = []
+    seri = 0
+    for x in reversed(kz):
+        if x < -0.5:
+            seri += 1
+        else:
+            break
+    if seri >= 3:
+        u.append(f"{seri} gündür üst üste zarar ediyoruz.")
+    if len(kz) >= 5 and sum(kz[-5:]) <= 0:
+        u.append(f"Son 5 işlem gününde toplam kâr yok ({dolar(sum(kz[-5:]), True)}).")
+    if v.get("dusus", 0) <= -0.05:
+        u.append(f"Hesap en yüksek seviyesinden {yuzde(v['dusus'])} aşağıda (sistem %10'da otomatik durur).")
+    if len(kz) >= 10 and v.get("spy") is not None and v["top_y"] < v["spy"] - 0.02:
+        u.append("Borsanın (SPY) %2'den fazla gerisindeyiz.")
+    return u
+
+
 def aksam_mesaji(v: dict, gun: date, url: str, hafta_sonu: dict | None, kuru: bool) -> str:
     """v: rapor.uret içindeki 'veri' sözlüğü."""
     s = [f"📊 <b>Akşam raporu · {tarih_yaz(gun)}</b>" + (" (DENEME)" if kuru else ""), ""]
@@ -186,6 +207,11 @@ def aksam_mesaji(v: dict, gun: date, url: str, hafta_sonu: dict | None, kuru: bo
     s.append("• Gün içi işlemler sabah fırsat çıkarsa açılır, aynı gün kapanır.")
 
     s += [""] + _saglik(v["olaylar"], v.get("durdu", False))
+
+    pu = performans_uyarilari(v)
+    if pu:
+        s += ["", "📉 <b>Performans uyarısı</b>"] + [f"• {x}" for x in pu]
+        s.append("👉 İstersen Claude'a \"performansı analiz et\" yaz.")
 
     if hafta_sonu:
         s += ["", f"📅 <b>Bu hafta</b>: {dolar(hafta_sonu['kz'], True)} ({yuzde(hafta_sonu['getiri'])})"]
