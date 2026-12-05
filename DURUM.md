@@ -24,6 +24,7 @@
 - 2026-12-01: canlı işler, defter, panel, kuru çalıştırma
 - 2026-12-02: GitHub repo + Secrets + Pages, Telegram bot, emir tipi testi, zamanlama yedekli cron
 - 2026-12-05: sade Telegram raporu (akşam + sabah) → trader/sade.py, tests/test_sade.py
+- 2026-12-06: sabah özeti bu sabah kapanan TÜM işlemleri gösteriyor (devreden SPY dahil); örnek 2 mesaj Telegram'a gönderildi
 - 2026-12-05: çift emir koruması + kapanışı doğrulayan yeniden deneme + sabah mutabakat düzeltmesi
   → trader/isler.py, broker.py, calistir.py, workflows (ref: main), tests/test_cift_emir.py (42 test geçiyor)
 

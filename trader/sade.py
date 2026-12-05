@@ -64,6 +64,8 @@ def cikis_nedeni(metin: str) -> str:
         return "yükseliş bitti, fiyat son 20 günün dibine indi"
     if "stop" in m.lower() or "zarar" in m.lower():
         return "zarar-durdur seviyesine geldi"
+    if "Önceki günden kalan" in m:
+        return "önceki günden kalmıştı, açılışta kapatıldı"
     if "MOC" in m or "Gün sonu" in m or "kapatma" in m.lower():
         return "gün içi işlem, gün sonunda kapatıldı"
     return m
@@ -198,12 +200,15 @@ def sabah_mesaji(gun: date, emirler: list[dict], atlanan: list[dict], pozisyonla
     bugun = gun.isoformat()
     satilan, alinan, bekliyor = [], [], []
     bekleyen_sembol = {m["sembol"]: m for m in bekleyen.values() if m.get("tip") == "giris"}
+    for k in kapananlar:      # bu sabah kapanan her işlem (kural çıkışı, stop, önceki günden kalan)
+        satilan.append(f"{renk(k['kar_zarar'])} {h(str(k['sembol']))} kapatıldı: <b>{dolar(k['kar_zarar'], True)}</b>"
+                       f" ({cikis_nedeni(k.get('cikis_nedeni', ''))})")
+    kapanan_sembol = {str(k["sembol"]) for k in kapananlar}
     for e in emirler:
         sem, st = str(e["sembol"]), str(e["strateji"])
         if e["tur"] == "çıkış emri":
-            k = next((x for x in kapananlar if x["sembol"] == sem), None)
-            satilan.append(f"🔻 {h(sem)} satıldı" + (f": <b>{dolar(k['kar_zarar'], True)}</b>" if k else
-                                                    " (emir verildi)"))
+            if sem not in kapanan_sembol:
+                satilan.append(f"⏳ {h(sem)}: satış emri verildi, henüz gerçekleşmedi")
         elif sem in pozisyonlar and str(pozisyonlar[sem]["giris_zamani"])[:10] == bugun \
                 and pozisyonlar[sem]["strateji"] == st:
             p = pozisyonlar[sem]
@@ -216,7 +221,7 @@ def sabah_mesaji(gun: date, emirler: list[dict], atlanan: list[dict], pozisyonla
         else:
             bekliyor.append(f"• {h(sem)}: emir verildi ({strateji_adi(st)})")
     if satilan:
-        s += ["<b>Satılanlar</b>"] + satilan + [""]
+        s += ["<b>Kapanan işlemler</b>"] + satilan + [""]
     if alinan:
         s += ["<b>Alınanlar</b>"] + alinan + [""]
     if bekliyor:
