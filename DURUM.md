@@ -2,12 +2,11 @@
 
 ## Şu an
 - Aralık 2026 PROVA ayı: sistem GitHub Actions'ta gerçek paper emirlerle çalışıyor (ilk gün 2026-12-02).
-- 2026-12-05: Telegram raporları sade dile çevrildi (trader/sade.py). Örnek mesaj Telegram'a gönderildi.
-- ⚠️ ACİL HATA BULUNDU (2026-12-05), henüz DÜZELTİLMEDİ — kullanıcının onayı bekleniyor:
-  Sabah işi hata verip yedek saatte tekrar çalışınca swing alımları İKİ KEZ verildi.
-  Alpaca'da UPS 38 / WMT 22 / GILD 14 adet var; defterde 19 / 11 / 7.
-- Sıradaki adım: çift emir hatasını düzelt + Alpaca'daki fazla hisseleri temizle (kullanıcı onayıyla).
-
+- 2026-12-05: Telegram raporları sade dile çevrildi (trader/sade.py).
+- 2026-12-05: Çift emir hatası DÜZELTİLDİ (commit 391fc07). Pazartesi 7 Aralık sabahı sistem kendiliğinden:
+  SPY short'u (önceki günden kalan) açılışta kapatacak; fazla stopları (GILD/UPS/WMT) iptal edip
+  fazla hisseleri (GILD 7, UPS 19, WMT 11) satacak. Gerçek Alpaca verisiyle emirsiz simülasyonda doğrulandı.
+- Sıradaki adım: 7 Aralık akşam raporunda "düzeltme yapıldı" ve mutabakat farkı kalmadığını kontrol et.
 ## Kullanıcının kararları ve onayları
 - 30k Alpaca paper hesap, sistem 10k sanal defterle hesaplar (config.yaml → sermaye)
 - Public repo; tam sayı hisse; swing + gün içi ikisi de açık (config.yaml → bolumler)
@@ -16,25 +15,33 @@
 - Canlı mod kilitli: yazılı onay + live_onayi: true olmadan açılmaz
 - JARVIS tarzı kişisel ajan: "şimdilik bir şey yapma", ileride değerlendirilecek
 - 2026-12-05: Telegram raporları "daha basit ve anlaşılır" olsun → sade.py
+- 2026-12-05: Kullanıcı çift emir düzeltmesini onayladı; fazla GILD 7 adet + fazla stopların temizlenmesini istedi
+  (UPS/WMT fazlası da aynı mantıkla temizlenir) → isler.mutabakat_duzelt
+- 2026-12-05: 7B çıkışı MOC yerine 15:50 piyasa emri (Alpaca paper MOC'u kısmen/hiç doldurmadı)
 
 ## Tamamlananlar
 - 2026-11-30: kurallar, göstergeler, risk, backtest (rapor/backtest_raporu.html)
 - 2026-12-01: canlı işler, defter, panel, kuru çalıştırma
 - 2026-12-02: GitHub repo + Secrets + Pages, Telegram bot, emir tipi testi, zamanlama yedekli cron
 - 2026-12-05: sade Telegram raporu (akşam + sabah) → trader/sade.py, tests/test_sade.py
+- 2026-12-05: çift emir koruması + kapanışı doğrulayan yeniden deneme + sabah mutabakat düzeltmesi
+  → trader/isler.py, broker.py, calistir.py, workflows (ref: main), tests/test_cift_emir.py (42 test geçiyor)
 
 ## Açık işler / bekleyenler
-- [ACİL] Çift emir hatası (bkz. Sorunlar) + Alpaca fazla hisse temizliği
-- [ACİL] SPY 7B çıkış emri 4 Ara'da "expired" oldu, SPY short pozisyonu açık kaldı
-- ORB stop-giriş emri fiyat tetiği geçmişse APIError ile tüm sabah işi çöküyor → atlanmalı
+- 7 Aralık: pazartesi temizliğinin sonucunu kontrol et (olaylar.csv'de DÜZELTME satırları, MUTABAKAT kalmamalı)
 - 3 Ocak öncesi sıfırlama aracı (pozisyon kapat, defter sıfırla, universe yeniden dondur)
 - Ay sonu değerlendirme scripti
 - İleride: gecikme verisine göre VPS; Türkiye'den canlı aracı kurum/vergi araştırması
 
 ## Sorunlar ve çözümleri
 - GitHub cron 1 saate kadar gecikiyor → erken + çoklu cron, iş Alpaca saatine göre bekliyor (3444d8c)
-- Çift emir (2026-12-03/04): sabah işi hata verince durum.json kaydedilmiyor; yedek cron tetiklenmiş
-  SHA'yı checkout ettiği için adım kilidini görmüyor ve emirleri tekrar veriyor. Çözüm bekliyor.
+- Çift emir (2026-12-03/04): ORB emri Alpaca'da reddedilince (422 "stop price must be less than current price")
+  iş çöktü, verilen emirler durum.json'a kaydedilmedi; yedek cron tetiklendiği andaki ESKİ commit'i açtığı için
+  adım kilidini görmedi ve emirleri tekrar verdi. Çözüm: emirden önce Alpaca kontrolü, sabit client_order_id,
+  hata anında defter kaydı, checkout ref: main, tek emir hatası işi çökertmez.
+- 7B MOC kapanış emri Alpaca paper'da 3 Ara kısmen (2'nin 1'i), 4 Ara hiç dolmadı → 15:50 piyasa emri + 3 deneme;
+  kapanmazsa stop konur ve ertesi sabah açılışta kapatılır.
+- Ekstra işlemlerin kâr/zararı defterde yok → düzeltme günü akşamı "hesap_farki_baz" yeniden ayarlanır.
 
 ## Önemli dosyalar
 - config.yaml: tüm parametreler (deneme ayı boyunca dondurulmuş)
