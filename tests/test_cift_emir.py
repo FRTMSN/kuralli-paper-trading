@@ -34,6 +34,11 @@ class SahteAlpaca:
         if e and e["durum"] in ("new", "partially_filled"):
             e["durum"] = "canceled"
 
+    def iptal_bekle(self, idler, sure=30):
+        for i in idler:
+            if i:
+                self.iptal(i)
+
     def son_fiyatlar(self, semboller):
         return {s: 100.0 for s in semboller}
 
@@ -119,3 +124,16 @@ def test_kismi_dolumda_kalan_kapatilir(tmp_path, monkeypatch):
     assert i.kapat_dogrula(["SPY"], "test kapanış", "gunsonu")
     assert [g[1] for g in alp.gonderilen] == [2, 1]
     assert "SPY" not in i.d["pozisyonlar"]
+
+
+def test_stopsuz_pozisyon_varken_fazla_stoplar_yine_iptal_edilir(tmp_path, monkeypatch):
+    """7 Aralık hatası: stopu None olan pozisyon (SPY) yüzünden fazla stoplar 'bilinen' sayılıyordu."""
+    alp = SahteAlpaca({"UPS": 38.0, "SPY": -1.0},
+                      [dict(id="s1", sembol="UPS", yon="sell", adet=19, tip="stop", ust=None),
+                       dict(id="s2", sembol="UPS", yon="sell", adet=19, tip="stop", ust=None)])
+    i = kur(tmp_path, alp, monkeypatch)
+    i.defter.pozisyon_ac("UPS", "6B", "long", 19, 117.75, 117.0, 112.69, "s1", "2026-12-03T09:31:00-05:00", "t", "g1")
+    i.defter.pozisyon_ac("SPY", "7B", "short", 1, 738.44, 738.0, 742.13, None, "2026-12-03T15:30:00-05:00", "t", "g2")
+    i.mutabakat_duzelt()
+    assert alp.iptaller == ["s2"]
+    assert ("UPS", 19, "sell", "2026-12-07-duzeltme-UPS") in alp.gonderilen

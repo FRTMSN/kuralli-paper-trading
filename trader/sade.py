@@ -73,6 +73,8 @@ def cikis_nedeni(metin: str) -> str:
 
 def atlama_nedeni(metin: str) -> str:
     m = str(metin)
+    if "kovalanmadı" in m or "tetiği çoktan" in m:
+        return "fiyat emirden önce kaçmıştı, kovalanmadı"
     if "bölüm limiti" in m:
         return "ayrılan para dolu"
     if "çakışma" in m:

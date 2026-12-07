@@ -207,6 +207,29 @@ class Broker:
                 "dolum_zamani": o.filled_at.astimezone(NY).isoformat() if o.filled_at else None,
                 "bacaklar": [str(b.id) for b in (o.legs or [])]}
 
+    def iptal_bekle(self, emir_idler, sure=30) -> None:
+        """Emirleri iptal eder ve Alpaca iptali gerçekten tamamlayana kadar bekler.
+        (Açılışta iptal birkaç saniye sürüyor; beklemeden yeni emir verilince 'insufficient qty' hatası alınıyor.)"""
+        idler = [i for i in emir_idler if i and not str(i).startswith("KURU")]
+        for i in idler:
+            self.iptal(i)
+        if self.kuru or not idler:
+            return
+        bitis = time.time() + sure
+        while idler and time.time() < bitis:
+            time.sleep(1)
+            kalan = []
+            for i in idler:
+                try:
+                    e = self.emir(i)
+                except Exception:  # noqa: BLE001
+                    continue
+                if e and e["durum"] not in ("canceled", "filled", "expired", "rejected", "replaced", "done_for_day"):
+                    kalan.append(i)
+            idler = kalan
+        if idler:
+            self.gunluk(f"İptal {sure} sn içinde tamamlanmadı: {idler}")
+
     def dolumu_bekle(self, emir_id, sure=60):
         bitis = time.time() + sure
         while time.time() < bitis:

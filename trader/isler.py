@@ -197,7 +197,7 @@ class Isler:
         sw, gic = self.cfg["bolumler"]["swing"], self.cfg["bolumler"]["gun_ici"]
 
         if sw and not self.defter.yapildi(self.t, "swing_cikis"):
-            self.bekle(acilis - timedelta(minutes=20), "swing çıkış")
+            self.bekle(acilis + timedelta(seconds=5), "swing çıkış")
             self.swing_cikislari(acilis)
             self.defter.isaretle(self.t, "swing_cikis")
 
@@ -253,26 +253,16 @@ class Isler:
         telegram.gonder(metin, self.kuru)
 
     def swing_cikislari(self, acilis):
+        """Swing çıkışları açılıştan 5 sn sonra piyasa emriyle verilir ve dolduğu doğrulanır.
+        Not: Önceden OPG (açılış emri) kullanılıyordu; Alpaca paper 7 Aralık'ta OPG emrini doldurmadan
+        süresini doldurdu. Bu yüzden MOC'ta olduğu gibi doğrulamalı piyasa emrine geçildi."""
         cikislar = self.d.get("yarin", {}).get("cikislar", {})
-        gec = self.saat.simdi() > acilis - timedelta(minutes=2)
-        if gec and not self.kuru:
-            self.olay("GECİKME", "OPG süresi (09:28) geçti; çıkışlar açılıştan sonra piyasa emriyle")
-            self.saat.bekle(acilis + timedelta(seconds=5))
-        for s, neden in cikislar.items():
-            p = self.d["pozisyonlar"].get(s)
-            if not p or p.get("cikis_bekliyor"):
-                continue
-            if p.get("stop_emir_id"):
-                self.br.iptal(p["stop_emir_id"])
-                p["stop_emir_id"] = None
-            yon = "sell" if p["yon"] == "long" else "buy"
-            oid, _ = self.br.piyasa_emri(s, p["adet"], yon, "day" if gec else "opg",
-                                         aciklama=f"{s} swing çıkış ({neden})")
-            self.d["bekleyen"][oid] = dict(tip="cikis", sembol=s, strateji=p["strateji"], referans=None,
-                                           neden=neden + " → açılışta satıldı")
-            p["cikis_bekliyor"] = oid
-            self.sinyal(p["strateji"], s, "çıkış emri", neden)
-        self.defter.kaydet()
+        semboller = [s for s in cikislar if s in self.d["pozisyonlar"]]
+        if not semboller:
+            return
+        for s in semboller:
+            self.sinyal(self.d["pozisyonlar"][s]["strateji"], s, "çıkış emri", cikislar[s])
+        self.kapat_dogrula(semboller, {s: cikislar[s] + " → açılışta satıldı" for s in semboller}, "swingcikis")
 
     def cikis_kontrol(self):
         """Açılıştan sonra hâlâ dolmamış çıkış varsa: stop yeniden konur, TANIMSIZ bildirilir."""
@@ -414,6 +404,14 @@ class Isler:
             if engel:
                 self.sinyal(gi.ORB, e.sembol, "atlandı", engel)
                 continue
+            try:
+                anlik = self.br.son_fiyatlar([e.sembol]).get(e.sembol) if not self.kuru else None
+            except Exception:  # noqa: BLE001
+                anlik = None
+            if anlik and ((e.yon == "long" and anlik >= e.giris) or (e.yon == "short" and anlik <= e.giris)):
+                self.sinyal(gi.ORB, e.sembol, "atlandı",
+                            f"emir anında fiyat ({anlik:.2f}) tetiği ({e.giris:.2f}) çoktan geçmişti — kovalanmadı")
+                continue
             yon = "buy" if e.yon == "long" else "sell"
             oid, _ = self.guvenli_emir(self.br.stop_giris_emri, e.sembol, e.adet, yon, e.giris, e.stop,
                                        aciklama=f"{e.sembol} ORB {e.yon} {e.adet} @ {e.giris:.2f}, stop {e.stop:.2f}",
@@ -542,17 +540,15 @@ class Isler:
                 return True
             if son_an and self.saat.simdi() > son_an and not self.kuru:
                 break
-            # bu hisselerdeki eski çıkış emirlerini ve stopları kaldır
+            # bu hisselerdeki eski çıkış emirlerini ve stopları kaldır; Alpaca iptali bitirene kadar bekle
+            iptaller = []
             for oid, m in list(self.d["bekleyen"].items()):
                 if m["tip"] == "cikis" and m["sembol"] in kalan:
                     m["iptal_edildi"] = True
-                    self.br.iptal(oid)
-            for s in kalan:
-                p = self.d["pozisyonlar"][s]
-                if p.get("stop_emir_id"):
-                    self.br.iptal(p["stop_emir_id"])
+                    iptaller.append(oid)
+            iptaller += [self.d["pozisyonlar"][s].get("stop_emir_id") for s in kalan]
+            self.br.iptal_bekle(iptaller)
             if not self.kuru:
-                time.sleep(2)
                 self.senkronize()        # iptal sırasında dolan stop/kısmi dolum varsa deftere işle
             for s in kalan:
                 if s in self.d["pozisyonlar"]:
@@ -579,25 +575,31 @@ class Isler:
                                            anahtar=f"{self.t}-{etiket}-{s}-cikis-{deneme}")
                 if oid:
                     self.d["bekleyen"][oid] = dict(tip="cikis", sembol=s, strateji=p["strateji"],
-                                                   referans=fiyat.get(s), neden=neden, adet=adet)
+                                                   referans=fiyat.get(s), neden=self._neden(neden, s), adet=adet)
                     p["cikis_bekliyor"] = oid
             self.defter.kaydet()
             if self.kuru:
                 return True
-            time.sleep(15)
-            self.senkronize()
+            # dolumu bekle (açılışta paper hesapta piyasa emri 15-30 sn gecikebiliyor)
+            for _ in range(12):
+                time.sleep(5)
+                self.senkronize()
+                if not any(s in self.d["pozisyonlar"] for s in kalan):
+                    break
         kalan = [s for s in semboller if s in self.d["pozisyonlar"]]
         for s in kalan:
             p = self.d["pozisyonlar"][s]
+            iptaller = []
             for oid, m in list(self.d["bekleyen"].items()):
                 if m["tip"] == "cikis" and m["sembol"] == s:
                     m["iptal_edildi"] = True
-                    self.br.iptal(oid)
-            time.sleep(2)
+                    iptaller.append(oid)
+            self.br.iptal_bekle(iptaller)
             self.senkronize()
             if s in self.d["pozisyonlar"]:
                 p.pop("cikis_bekliyor", None)
-                self.olay("HATA", f"{s} kapatılamadı ({neden}) — stop yeniden kondu, yarın açılışta tekrar denenecek")
+                self.olay("HATA", f"{s} kapatılamadı ({self._neden(neden, s)}) — stop yeniden kondu, "
+                                  "yarın açılışta tekrar denenecek")
                 if not p.get("stop_emir_id"):
                     try:
                         self._stop_yeniden_koy(s, p)
@@ -605,6 +607,10 @@ class Isler:
                         self.olay("HATA", f"{s} stop yeniden konamadı: {e}")
         self.defter.kaydet()
         return not kalan
+
+    @staticmethod
+    def _neden(neden, s):
+        return neden.get(s, "") if isinstance(neden, dict) else neden
 
     def mutabakat_duzelt(self):
         """Her sabah: defter (asıl kayıt) ile Alpaca'yı eşitler.
@@ -615,6 +621,7 @@ class Isler:
             return
         self.senkronize()
         bilinen = set(self.d["bekleyen"]) | {p.get("stop_emir_id") for p in self.d["pozisyonlar"].values()}
+        bilinen.discard(None)   # stopu olmayan pozisyon "None" eklerdi → üst emri olmayan her emir bilinen sayılırdı
         try:
             acik = self.br.acik_emirler()
         except Exception as e:  # noqa: BLE001
@@ -623,12 +630,10 @@ class Isler:
             if o["ust"] in bilinen:
                 bilinen.add(o["id"])
         iptal = [o for o in acik if o["id"] not in bilinen and o["ust"] not in bilinen]
+        self.br.iptal_bekle([o["id"] for o in iptal])
         for o in iptal:
-            self.br.iptal(o["id"])
             self.olay("DÜZELTME", f"{o['sembol']}: defterde olmayan fazla emir iptal edildi "
                                   f"({o['tip']} {o['yon']} {o['adet']:g} adet)")
-        if iptal:
-            time.sleep(3)
         alp = self.br.pozisyonlar()
         bizim = {s: ISARET[p["yon"]] * p["adet"] for s, p in self.d["pozisyonlar"].items()}
         bekleyen_sembol = {m["sembol"] for m in self.d["bekleyen"].values()}
