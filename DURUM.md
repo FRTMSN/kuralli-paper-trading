@@ -2,11 +2,11 @@
 
 ## Şu an
 - Aralık 2026 PROVA ayı: sistem GitHub Actions'ta gerçek paper emirlerle çalışıyor (ilk gün 2026-12-02).
-- 2026-12-05: Telegram raporları sade dile çevrildi (trader/sade.py).
-- 2026-12-05: Çift emir hatası DÜZELTİLDİ (commit 391fc07). Pazartesi 7 Aralık sabahı sistem kendiliğinden:
-  SPY short'u (önceki günden kalan) açılışta kapatacak; fazla stopları (GILD/UPS/WMT) iptal edip
-  fazla hisseleri (GILD 7, UPS 19, WMT 11) satacak. Gerçek Alpaca verisiyle emirsiz simülasyonda doğrulandı.
-- Sıradaki adım: 7 Aralık akşam raporunda "düzeltme yapıldı" ve mutabakat farkı kalmadığını kontrol et.
+- 2026-12-07: Pazartesi temizliği BAŞARISIZ oldu (4 hata türü), kök nedenler bulundu ve düzeltildi (299cdfe).
+  Öğleden sonra işi elle başlatıldı (run 47890549423, yeni kodla): 15:50'de SPY (devreden) + ORB kapanacak.
+- 8 Aralık sabahı beklenen: GILD/UPS/WMT fazla stoplar iptal + fazla hisseler satılır; GILD çıkış kuralı
+  hâlâ geçerliyse açılışta piyasa emriyle satılır. Emirsiz simülasyonda gerçek Alpaca verisiyle doğrulandı.
+- Sıradaki adım: 7 Ara akşam raporu + 8 Ara sabah özetini kontrol et (DÜZELTME satırları, MUTABAKAT kalmamalı).
 ## Kullanıcının kararları ve onayları
 - 30k Alpaca paper hesap, sistem 10k sanal defterle hesaplar (config.yaml → sermaye)
 - Public repo; tam sayı hisse; swing + gün içi ikisi de açık (config.yaml → bolumler)
@@ -48,6 +48,16 @@
   hata anında defter kaydı, checkout ref: main, tek emir hatası işi çökertmez.
 - 7B MOC kapanış emri Alpaca paper'da 3 Ara kısmen (2'nin 1'i), 4 Ara hiç dolmadı → 15:50 piyasa emri + 3 deneme;
   kapanmazsa stop konur ve ertesi sabah açılışta kapatılır.
+- 2026-12-07 (1) Fazla stoplar iptal edilmedi: SPY'nin stop_emir_id'si None iken "bilinen emirler" kümesine None
+  girdi; üst emri olmayan (ust=None) tüm fazla stoplar bilinen sayıldı. Çözüm: bilinen.discard(None) + test.
+  DERS: simülasyonlar stopsuz pozisyon gibi uç durumları da içermeli.
+- 2026-12-07 (2) "insufficient qty available / held_for_orders": stop iptali açılışta ~5 sn sürüyor, 2 sn sonra
+  verilen kapatma emri reddedildi. Çözüm: broker.iptal_bekle (iptal Alpaca'da tamamlanana kadar bekle).
+- 2026-12-07 (3) SPY kapatma piyasa emri açılışta 15 sn'de dolmadı, iptal edildi. Çözüm: dolum 60 sn'ye kadar beklenir.
+- 2026-12-07 (4) GILD OPG (açılış) satış emri Alpaca paper'da dolmadan expired. Çözüm: swing çıkışları açılış+5 sn
+  doğrulamalı piyasa emri (kapat_dogrula).
+- 2026-12-07 (5) ORB MDLZ: tetik emir anından önce geçilmişti (422). Çözüm: emirden önce anlık fiyat kontrolü,
+  geçilmişse "kovalanmadı" diye atlanır (HATA değil).
 - Ekstra işlemlerin kâr/zararı defterde yok → düzeltme günü akşamı "hesap_farki_baz" yeniden ayarlanır.
 
 ## Önemli dosyalar
