@@ -8,6 +8,8 @@
   hâlâ geçerliyse açılışta piyasa emriyle satılır. Emirsiz simülasyonda gerçek Alpaca verisiyle doğrulandı.
 - Sıradaki adım: 7 Ara akşam raporu + 8 Ara sabah özetini kontrol et (DÜZELTME satırları, MUTABAKAT kalmamalı).
 - 11 Aralık Cuma: haftalık değerlendirme (kullanıcıyla).
+- 2026-12-07 akşam: "trade-bot-starter doğrulama revizyonu" görevi geldi. README okundu, eşleştirme planı
+  kullanıcıya sunuldu → ONAY BEKLENİYOR (onaysız kod değişikliği yok).
 ## Kullanıcının kararları ve onayları
 - 30k Alpaca paper hesap, sistem 10k sanal defterle hesaplar (config.yaml → sermaye)
 - Public repo; tam sayı hisse; swing + gün içi ikisi de açık (config.yaml → bolumler)
@@ -31,6 +33,12 @@
 - 2026-12-07: "Cumaya (11 Aralık) kadar devam, değişiklik yapma." Sadece hata düzeltmesi serbest; kural/strateji
   değişikliği yok. Kaldıraç sorusu cevaplandı (gün içi testte kaldıraçsız −%56 → kaldıraç zararı büyütür);
   kaldıraçlı 1x/2x/4x backtest ÖNERİLDİ, kullanıcı istemedi — cuma değerlendirmesinde tekrar sorulabilir.
+
+- 2026-12-07: Kullanıcı "cumaya kadar değişiklik yok" kararını BU REVİZYON İÇİN kaldırdı (kaynak: github.com/cemdenizexe/
+  trade-bot-starter). DEĞİŞMEYECEKLER: Alpaca 30k + 10k sanal defter, Actions zamanlaması, Telegram akşam/sabah
+  biçimi, panel, canlı kilit, 3 Ocak sıfırlama + 4 Ocak deneme. Yeni bilgiler AYRI rapora. Kapıdan geçemeyen
+  strateji (beklenen R ≤ 0 veya örneklem dışında çöküş) config'de kapatılır, payı geçenlere dağıtılır.
+  Yeni strateji EKLENMEZ. Güvenlik sorunu bulunursa önce kullanıcıya söylenir. Revize config 4 Ocak öncesi dondurulur.
 
 ## Tamamlananlar
 - 2026-11-30: kurallar, göstergeler, risk, backtest (rapor/backtest_raporu.html)

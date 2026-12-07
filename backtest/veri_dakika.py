@@ -48,9 +48,9 @@ def _bars(veri, semboller, tf, bas, bit, feed):
     raise RuntimeError("veri alınamadı")
 
 
-def takvim(trading):
+def takvim(trading, bas=BAS, bit=BIT):
     from alpaca.trading.requests import GetCalendarRequest
-    gunler = trading.get_calendar(GetCalendarRequest(start=pd.Timestamp(BAS).date(), end=pd.Timestamp(BIT).date()))
+    gunler = trading.get_calendar(GetCalendarRequest(start=pd.Timestamp(bas).date(), end=pd.Timestamp(bit).date()))
     ny = "America/New_York"
     def zaman(x):
         x = pd.Timestamp(x)
@@ -59,21 +59,24 @@ def takvim(trading):
                          for g in gunler]).set_index("tarih")
 
 
-def main():
+def main(klasor=KLASOR, bas=BAS, bit=BIT, gunluk_aralik=(datetime(2018, 1, 1), datetime(2026, 1, 1)),
+         dk_bas="2019-01-01"):
+    """Varsayılan: geliştirme verisi 2019-2025. Mühürlü 2026 verisi için backtest/veri_2026.py."""
     from alpaca.data.timeframe import TimeFrame, TimeFrameUnit
     cfg = ayarlar.yukle()
+    KLASOR = klasor
     KLASOR.mkdir(parents=True, exist_ok=True)
     veri, trading = istemciler()
     semboller = evren.oku()
 
     tk_yol = KLASOR / "takvim.pkl"
     if not tk_yol.exists():
-        tk_yol.write_bytes(pickle.dumps(takvim(trading)))
+        tk_yol.write_bytes(pickle.dumps(takvim(trading, bas, bit)))
     tk = pickle.loads(tk_yol.read_bytes())
 
     gunluk_yol = KLASOR / "gunluk_sip.pkl"
     if not gunluk_yol.exists():
-        df = _bars(veri, semboller, TimeFrame.Day, datetime(2018, 1, 1), datetime(2026, 1, 1), "sip")
+        df = _bars(veri, semboller, TimeFrame.Day, *gunluk_aralik, "sip")
         gunluk_yol.write_bytes(pickle.dumps(df))
         print("günlük SIP:", len(df), flush=True)
 
@@ -99,7 +102,7 @@ def main():
     # 3) 1 dk mumlar
     dk_yol = KLASOR / "dakika1.pkl"
     dk = pickle.loads(dk_yol.read_bytes()) if dk_yol.exists() else {}
-    for i, (t, r) in enumerate(tk.loc["2019-01-01":].iterrows()):
+    for i, (t, r) in enumerate(tk.loc[dk_bas:].iterrows()):
         if t in dk:
             continue
         adaylar = rvol.loc[t].dropna().sort_values(ascending=False).index[:ADAY_SAYISI].tolist() if t in rvol.index else []
