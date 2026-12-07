@@ -6,6 +6,9 @@
   pozisyonları (GILD/UPS/WMT) kendi çıkış kuralı + stopuyla kapanır, sabah mutabakatı fazla adetleri temizler.
   Raporlar ESKİ düzende (günde 2). Cuma'ya (11 Ara) kadar bu hâliyle; Cuma değerlendirmesinde kullanıcı karar verir
   (ör. sadece 6B için kural istisnası ister mi — 6B yalnız kriter 5'te kaldı). Kural gereği geçemeyen yeniden ayarlanmaz.
+- BEKLEYEN KARAR (kullanıcı: "yarın karar vereceğiz", 2026-12-08): seçenekler sunuldu →
+  1) böyle kalsın (yeni giriş yok), 2) sadece 6B açılsın (önerilen; kullanıcı istisnası olarak kaydedilir, gün içi kapalı),
+  3) hepsi açılsın (önerilmedi). Seçilince config.yaml → strateji_acik güncellenir, test + push.
 - Aralık 2026 PROVA ayı: sistem GitHub Actions'ta gerçek paper emirlerle çalışıyor (ilk gün 2026-12-02).
 - 2026-12-07: Pazartesi temizliği BAŞARISIZ oldu (4 hata türü), kök nedenler bulundu ve düzeltildi (299cdfe).
   Öğleden sonra işi elle başlatıldı (run 47890549423, yeni kodla): 15:50'de SPY (devreden) + ORB kapanacak.
