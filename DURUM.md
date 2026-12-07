@@ -1,6 +1,11 @@
 # DURUM — Kurallı Paper Trading Sistemi
 
 ## Şu an
+- 2026-12-08: trade-bot-starter REVİZYONU TAMAMLANDI ve yüklendi. Doğrulama kapısının kararı: 4 stratejinin HİÇBİRİ
+  geçemedi → config.yaml strateji_acik: hepsi false, bolumler.gun_ici: false. Sistem YENİ GİRİŞ YAPMIYOR; açık swing
+  pozisyonları (GILD/UPS/WMT) kendi çıkış kuralı + stopuyla kapanır, sabah mutabakatı fazla adetleri temizler.
+  Raporlar ESKİ düzende (günde 2). Cuma'ya (11 Ara) kadar bu hâliyle; Cuma değerlendirmesinde kullanıcı karar verir
+  (ör. sadece 6B için kural istisnası ister mi — 6B yalnız kriter 5'te kaldı). Kural gereği geçemeyen yeniden ayarlanmaz.
 - Aralık 2026 PROVA ayı: sistem GitHub Actions'ta gerçek paper emirlerle çalışıyor (ilk gün 2026-12-02).
 - 2026-12-07: Pazartesi temizliği BAŞARISIZ oldu (4 hata türü), kök nedenler bulundu ve düzeltildi (299cdfe).
   Öğleden sonra işi elle başlatıldı (run 47890549423, yeni kodla): 15:50'de SPY (devreden) + ORB kapanacak.
@@ -9,7 +14,11 @@
 - Sıradaki adım: 7 Ara akşam raporu + 8 Ara sabah özetini kontrol et (DÜZELTME satırları, MUTABAKAT kalmamalı).
 - 11 Aralık Cuma: haftalık değerlendirme (kullanıcıyla).
 - 2026-12-07 akşam: "trade-bot-starter doğrulama revizyonu" görevi geldi. README okundu, eşleştirme planı
-  kullanıcıya sunuldu → ONAY BEKLENİYOR (onaysız kod değişikliği yok).
+  kullanıcıya sunuldu → 2026-12-07 ONAYLANDI ("Onaylıyorum, uygula"). Eşikler docs/varyant_kaydi.md (commit 12d444f,
+  sonuçlardan ÖNCE). Mühürlü 2026 verisi data/cache/gunluk_2008_2026.pkl + dakika_2026/ (indirildi, bir kez açılır).
+  Yapılanlar: backtest/dogrulama.py (+ dogrulama_rapor.py), bayat fiyat koruması, araclar/acil_durdur.py +
+  ACİL DURDUR workflow, actions SHA sabit, .gitignore, requirements-backtest.txt, tests/test_guvenlik.py,
+  sabah özeti gün içi kapalıyken de gider. SIRADA: geliştirme çalıştırması → mühür → karar → config → prova → commit.
 ## Kullanıcının kararları ve onayları
 - 30k Alpaca paper hesap, sistem 10k sanal defterle hesaplar (config.yaml → sermaye)
 - Public repo; tam sayı hisse; swing + gün içi ikisi de açık (config.yaml → bolumler)
@@ -40,7 +49,19 @@
   strateji (beklenen R ≤ 0 veya örneklem dışında çöküş) config'de kapatılır, payı geçenlere dağıtılır.
   Yeni strateji EKLENMEZ. Güvenlik sorunu bulunursa önce kullanıcıya söylenir. Revize config 4 Ocak öncesi dondurulur.
 
+
 ## Tamamlananlar
+- 2026-12-08: DOĞRULAMA KAPISI (rapor/dogrulama_raporu.html, backtest/dogrulama.py, eşikler docs/varyant_kaydi.md commit 12d444f/c2ab819
+  sonuçlardan önce). Sonuçlar (maliyet düşülmüş beklenen R; tüm dönem / walk-forward OOS / mühürlü 2026; en büyük düşüş):
+  6A RSI2: +0,028 / +0,040 / −0,007; düşüş −%19 → kontrolü yenemedi + 2026'da negatif → KAPALI
+  6B Donchian: +0,625 / +1,253 / +2,55 (12 işlem); düşüş −%15 → sadece kriter 5 (karıştırılmış fiyat kontrolü 0,37–1,04R) → KAPALI
+  7A ORB: −0,764 / −0,125 / −0,713; maliyet riskin 1,8 katı → KAPALI
+  7B SPY: −0,417 / −0,204 / −0,430; maliyetsiz bile −0,017 → KAPALI
+  Geleceği görme taraması: 525 kontrol, 0 fark. Hayatta kalan yanlılığı: evren bugünkü S&P100 (düzeltilemedi, raporda).
+  Güvenlik: .env geçmişte yok, anahtarlar sadece Secrets, gizli tarama + push koruması açık, geçmiş taraması 0 bulgu.
+  Eklenenler: bayat fiyat koruması (15 dk), araclar/acil_durdur.py + "ACİL DURDUR" workflow (EVET onaylı), actions SHA,
+  .gitignore genişletildi, requirements-backtest.txt, tests/test_guvenlik.py. Kayma zaten data/ledger.csv'de; raporda
+  backtest varsayımıyla karşılaştırma var (canlı swing girişi ~%0,25 > varsayım %0,05).
 - 2026-11-30: kurallar, göstergeler, risk, backtest (rapor/backtest_raporu.html)
 - 2026-12-01: canlı işler, defter, panel, kuru çalıştırma
 - 2026-12-02: GitHub repo + Secrets + Pages, Telegram bot, emir tipi testi, zamanlama yedekli cron

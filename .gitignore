@@ -6,3 +6,8 @@ data/cache/
 .env.*
 kuru/
 .claude/
+# Gizli bilgiler: tüm .env varyasyonları (şablon hariç), anahtar dosyaları
+!.env.example
+*.pem
+*.key
+secrets/

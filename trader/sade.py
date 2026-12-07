@@ -202,11 +202,14 @@ def aksam_mesaji(v: dict, gun: date, url: str, hafta_sonu: dict | None, kuru: bo
     if gir:
         adlar = ", ".join(h(y["sembol"]) for y in gir[:8])
         s.append(f"• Alım adayları: {adlar}" + (f" ve {len(gir) - 8} hisse daha" if len(gir) > 8 else ""))
-    if not cik and not gir:
+    if v.get("yeni_giris_kapali"):
+        s.append("• Yeni alım yapılmıyor: stratejiler doğrulama testinden geçemedi. Eldeki hisseler kendi kuralıyla satılır.")
+    elif not cik and not gir:
         s.append("• Uzun vadeli tarafta yapılacak işlem yok.")
     if v["rejim"] == "NEGATIF":
         s.append("• Borsanın genel havası zayıf; kurala göre yeni uzun vadeli alım yapılmaz.")
-    s.append("• Gün içi işlemler sabah fırsat çıkarsa açılır, aynı gün kapanır.")
+    if v.get("gun_ici_acik", True):
+        s.append("• Gün içi işlemler sabah fırsat çıkarsa açılır, aynı gün kapanır.")
 
     s += [""] + _saglik(v["olaylar"], v.get("durdu", False))
 

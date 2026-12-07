@@ -99,13 +99,19 @@ class Broker:
         from alpaca.data.timeframe import TimeFrame, TimeFrameUnit
         return self._bars(semboller, TimeFrame(dakika, TimeFrameUnit.Minute), bas, bit, self.cfg["veri"]["canli_feed"], "split")
 
-    def son_fiyatlar(self, semboller) -> dict[str, float]:
+    def son_fiyatlar(self, semboller, max_yas_sn: float | None = None) -> dict[str, float]:
+        """Son işlem fiyatları. max_yas_sn verilirse bundan eski (bayat) fiyatlar DÖNMEZ — giriş emirleri
+        bayat fiyatla boyutlanmasın (trade-bot-starter saha notu: "bayat veriyi reddet")."""
         from alpaca.data.requests import StockLatestTradeRequest
         if not semboller:
             return {}
         r = self.v.get_stock_latest_trade(StockLatestTradeRequest(symbol_or_symbols=list(semboller),
                                                                   feed=self.cfg["veri"]["canli_feed"]))
-        return {s: float(t.price) for s, t in r.items()}
+        if max_yas_sn is None:
+            return {s: float(t.price) for s, t in r.items()}
+        simdi = self.sunucu_saati()
+        return {s: float(t.price) for s, t in r.items()
+                if t.timestamp is not None and (simdi - t.timestamp).total_seconds() <= max_yas_sn}
 
     # ---------------- emirler
     def _gonder(self, istek, aciklama: str):

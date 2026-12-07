@@ -9,9 +9,18 @@ mode: paper            # paper | live  (live: sadece yazılı onay + live_onayi:
 live_onayi: false      # canlı mod için ayrıca true yapılmalı
 saat_dilimi: America/New_York
 
-bolumler:                # kullanıcı kararı (1 Ara 2026): backtest'e rağmen ikisi de açık
+bolumler:                # swing: açık pozisyonların çıkışları yönetilsin diye açık; gün içi: doğrulamada kapandı
   swing: true
-  gun_ici: true
+  gun_ici: false
+
+# DOĞRULAMA KAPISI KARARI (2026-12-08, kullanıcının önceden onayladığı kural, eşikler docs/varyant_kaydi.md).
+# false = kapıdan geçemedi → YENİ GİRİŞ YOK (açık pozisyonlar kendi çıkış kuralı ve stopuyla kapanır).
+# Ayrıntı: rapor/dogrulama_raporu.html. Kural gereği geçemeyen strateji yeniden ayarlanmaz.
+strateji_acik:
+  6A: false   # rastgele kontrolü yenemedi; mühürlü 2026'da beklenen R −0,007
+  6B: false   # tek eksik: rastgele (getirisi karıştırılmış) fiyatlardaki kontrolü yenemedi
+  7A: false   # beklenen R −0,76; işlem maliyeti riskin ~1,8 katı
+  7B: false   # beklenen R −0,42; maliyetsiz bile kârsız
 
 deneme:
   baslangic: "2027-01-04"

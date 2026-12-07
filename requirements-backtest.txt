@@ -1,0 +1,3 @@
+-r requirements.txt
+# sadece backtest/doğrulama için (canlı işler kullanmaz)
+yfinance==1.8.0

@@ -29,11 +29,12 @@ CIKTI = Path(__file__).resolve().parent / "sonuclar"
 FREN_BEKLEME_GUN = 5
 
 
-def calistir(baslangic="2010-01-04", bitis="2025-12-31", cfg=None):
+def calistir(baslangic="2010-01-04", bitis="2025-12-31", cfg=None, ham=None):
+    """ham: önceden yüklenmiş günlük veri (doğrulama için); verilmezse önbellekten okunur."""
     cfg = cfg or ayarlar.yukle()
     kayma = cfg["maliyet"]["swing_kayma"]
     rk = cfg["risk"]
-    veri = {s: swing.gostergeleri_ekle(d, cfg) for s, d in indir().items()}
+    veri = {s: swing.gostergeleri_ekle(d, cfg) for s, d in (ham if ham is not None else indir()).items()}
     takvim = veri["SPY"].loc[baslangic:bitis].index
     # hızlı erişim: tarih -> {sembol: satır}
     gunluk = {}

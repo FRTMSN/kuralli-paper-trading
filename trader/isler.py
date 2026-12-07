@@ -22,6 +22,7 @@ from .risk import TanimsizDurum, bolum_limitine_sigar, dusus_freni_tetiklendi, g
 from .zaman import Saat
 
 DURDUR = KOK / "durdur.txt"
+BAYAT_SN = 15 * 60      # giriş emrinde kullanılan son fiyat bundan eskiyse emir verilmez
 
 
 class Isler:
@@ -229,9 +230,12 @@ class Isler:
             else:
                 self.orb(acilis)
             self.defter.isaretle(self.t, "orb")
+
+        if not self.defter.yapildi(self.t, "sabah_ozeti"):   # gün içi bölüm kapalı olsa da sabah özeti gider
             self.senkronize()
             self.cikis_kontrol()
             self.sabah_ozeti()
+            self.defter.isaretle(self.t, "sabah_ozeti")
 
     def sabah_ozeti(self):
         """Sabah adımları bitince Telegram'a sade özet."""
@@ -283,7 +287,10 @@ class Isler:
             for a in adaylar:
                 self.sinyal(a.strateji, a.sembol, "atlandı", neden)
             return
-        fiyat = self.br.son_fiyatlar([a.sembol for a in adaylar])
+        fiyat = self.br.son_fiyatlar([a.sembol for a in adaylar], max_yas_sn=BAYAT_SN)
+        for a in adaylar:
+            if a.sembol not in fiyat:
+                self.olay("UYARI", f"{a.sembol}: son fiyat {BAYAT_SN // 60} dakikadan eski (bayat veri) — giriş yapılmadı")
         pf = self.poz_fiyatlari()
         acik = {}
         for p in self.d["pozisyonlar"].values():
@@ -405,7 +412,7 @@ class Isler:
                 self.sinyal(gi.ORB, e.sembol, "atlandı", engel)
                 continue
             try:
-                anlik = self.br.son_fiyatlar([e.sembol]).get(e.sembol) if not self.kuru else None
+                anlik = self.br.son_fiyatlar([e.sembol], max_yas_sn=BAYAT_SN).get(e.sembol) if not self.kuru else None
             except Exception:  # noqa: BLE001
                 anlik = None
             if anlik and ((e.yon == "long" and anlik >= e.giris) or (e.yon == "short" and anlik <= e.giris)):
@@ -474,7 +481,9 @@ class Isler:
         onceki = gunluk[gunluk.index < pd.Timestamp(self.bugun)]["close"]
         if not len(bars) or not len(onceki):
             return self.olay("TANIMSIZ DURUM", "7B: 09:59 mumu veya önceki kapanış yok — işlem yok")
-        fiyat = self.br.son_fiyatlar(["SPY"])["SPY"]
+        fiyat = self.br.son_fiyatlar(["SPY"], max_yas_sn=BAYAT_SN).get("SPY")
+        if fiyat is None:
+            return self.olay("TANIMSIZ DURUM", "7B: SPY son fiyatı bayat ya da yok — işlem yok")
         try:
             e, neden = gi.spy_momentum_emri(float(bars["close"].iloc[-1]), float(onceki.iloc[-1]), fiyat,
                                             self.d["gun_basi_deger"], self.cfg)

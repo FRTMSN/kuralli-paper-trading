@@ -5,6 +5,7 @@ from trader import ayarlar, swing
 from trader.risk import TanimsizDurum
 
 CFG = ayarlar.yukle()
+CFG["strateji_acik"] = {}      # kural testleri: doğrulama kapısı kararından bağımsız
 
 
 def satir(**kw):
@@ -71,3 +72,15 @@ def test_planlama_strateji_basina_max():
     adaylar = [swing.Aday("Z", swing.RSI2, 0, 50.0, 3, "")]
     emirler, atlanan = swing.giris_emirlerini_planla(adaylar, {"Z": 100.0}, 10000, 0, 0, {swing.RSI2: 4}, CFG)
     assert emirler == [] and "en fazla 4" in atlanan[0][1]
+
+
+def test_kapidan_gecemeyen_stratejiye_yeni_giris_yok():
+    import copy
+    cfg = copy.deepcopy(CFG)
+    cfg["strateji_acik"] = {"6A": False, "6B": True}
+    satirlar = {"SPY": satir(), "AAA": satir(rsi2=3), "CCC": satir(close=110, hh_giris=100)}
+    k = swing.kapanis_kararlari(satirlar, {"AAA": ("6A", 6)}, cfg)
+    assert [a.sembol for a in k.adaylar] == ["CCC"]        # 6A adayı yok, 6B var
+    cfg["strateji_acik"] = {"6A": False, "6B": False}
+    k = swing.kapanis_kararlari(satirlar, {"ZZZ": ("6A", 6)}, cfg)
+    assert k.adaylar == []

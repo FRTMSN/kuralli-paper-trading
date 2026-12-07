@@ -39,7 +39,7 @@ class SahteAlpaca:
             if i:
                 self.iptal(i)
 
-    def son_fiyatlar(self, semboller):
+    def son_fiyatlar(self, semboller, max_yas_sn=None):
         return {s: 100.0 for s in semboller}
 
     def piyasa_emri(self, s, adet, yon, tif="day", stop=None, aciklama="", anahtar=None):

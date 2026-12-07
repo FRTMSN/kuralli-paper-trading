@@ -137,6 +137,7 @@ def kapanis_kararlari(satirlar: dict[str, pd.Series], acik: dict[str, tuple[str,
         return karar
 
     rsi_l, don_l = [], []
+    acik_mi = cfg.get("strateji_acik", {})     # doğrulama kapısından geçemeyen stratejiye yeni giriş yok
     r, d = cfg["swing"]["rsi2"], cfg["swing"]["donchian"]
     for sembol, satir in satirlar.items():
         if sembol in acik:
@@ -144,11 +145,11 @@ def kapanis_kararlari(satirlar: dict[str, pd.Series], acik: dict[str, tuple[str,
         uygun, _ = evrene_uygun(satir, cfg)
         if not uygun:
             continue
-        n = rsi2_giris(satir, cfg)
+        n = rsi2_giris(satir, cfg) if acik_mi.get(RSI2, True) else None
         if n:
             rsi_l.append(Aday(sembol, RSI2, satir["rsi2"], satir["atr_rsi"], r["stop_atr_kat"], n))
             continue  # aynı hisse iki stratejide tutulmaz; 6A önce değerlendirilir
-        n = donchian_giris(satir, cfg)
+        n = donchian_giris(satir, cfg) if acik_mi.get(DONCHIAN, True) else None
         if n:
             oran = satir["close"] / satir["hh_giris"]
             don_l.append(Aday(sembol, DONCHIAN, -oran, satir["atr_don"], d["stop_atr_kat"],

@@ -141,6 +141,8 @@ def uret(klasor: Path, cfg: dict, d: dict, kapanis: dict, gun: date, parmak: str
         spy_sma=None, islemler=islem_satir, acik=acik, yarin=yarin_satir, strateji=strateji_tablosu(isl),
         atlanan=atlanan, emirler=emirler, olaylar=olaylar, kuru="kuru" in str(panel_yolu), kayma=kayma, hafta=hafta, metrik=metrik,
         durdu=(Path(klasor).parent / "durdur.txt").exists(),
+        gun_ici_acik=bool(cfg["bolumler"]["gun_ici"]),
+        yeni_giris_kapali=not any(cfg.get("strateji_acik", {}).get(k, True) for k in ("6A", "6B")),
         egri=dict(t=eq.tarih.tolist() if len(eq) else [],
                   s=eq.sanal_deger.astype(float).round(2).tolist() if len(eq) else [],
                   spy=((eq.spy_kapanis.astype(float) / float(spy0) * bas).round(2).tolist()

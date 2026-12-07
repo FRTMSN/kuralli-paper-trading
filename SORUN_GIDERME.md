@@ -67,6 +67,16 @@ Repo → **Actions** → üç işin her biri için **···** → **Disable work
 - Açık swing pozisyonlarının stopları Alpaca'da durmaya devam eder.
 - Onları da kapatmak istersen Claude'a söyle.
 
+## Durum 9 — ACİL: her şeyi hemen kapat (tek düğme)
+Bir şeyler ters gidiyorsa ve beklemek istemiyorsan:
+1. Telefonda ya da bilgisayarda GitHub'da repoyu aç → **Actions**.
+2. Soldan **ACİL DURDUR** işini seç → **Run workflow**.
+3. Onay kutusuna büyük harflerle **EVET** yaz → **Run workflow**.
+
+Ne olur: Alpaca'daki tüm açık emirler (stoplar dahil) iptal edilir, tüm pozisyonlar piyasa emriyle kapatılır,
+`durdur.txt` yazılır (zamanlanmış işler yeni işlem açmaz) ve Telegram'a "🛑 ACİL DURDUR çalıştı" gelir.
+EVET yazmazsan hiçbir şey yapılmaz. Sonra Claude'a haber ver: defterin Alpaca ile eşitlenmesi gerekir.
+
 ---
 
 ## Nereye bakılır?

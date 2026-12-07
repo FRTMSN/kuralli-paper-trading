@@ -82,19 +82,21 @@ def orb_simule(emir: gi.GunIciEmir, mum: pd.DataFrame, bas, son, kayma):
     return giris, ham * ((1 - kayma) if long else (1 + kayma)), giris_saat, "Gün sonu kapatma (15:50)"
 
 
-def calistir(cfg=None):
+def calistir(cfg=None, veri=None, bas="2019-01-01", bit="2025-12-31", tutulan=None, yon_fonk=None):
+    """veri: (takvim, gunluk, ilk5, dakika1) önceden yüklenmiş (doğrulama için).
+    yon_fonk: kontrol testi için yön değiştirici (aday/yon -> yon); None = gerçek kural."""
     cfg = cfg or ayarlar.yukle()
     kayma = cfg["maliyet"]["gun_ici_kayma"]
     o = cfg["gun_ici"]["orb"]
-    tk, gunluk, ilk, dk = yukle()
+    tk, gunluk, ilk, dk = veri if veri is not None else yukle()
     atr, kapanis = gunluk_hazirla(gunluk, cfg)
     hacim = pd.DataFrame({t: d["volume"] for t, d in ilk.items() if len(d)}).T.sort_index()
     ort = hacim.shift(1).rolling(o["rvol_gun"], min_periods=o["rvol_gun"]).mean()
-    tutulan = swing_tutulanlar()
+    tutulan = swing_tutulanlar() if tutulan is None else tutulan
 
     hesap = float(cfg["sermaye"]["sanal_baslangic"])
     islemler, degerler, notlar = [], [], {"veri_yok": 0, "atlanan": {}}
-    for t, r in tk.loc["2019-01-01":"2025-12-31"].iterrows():
+    for t, r in tk.loc[bas:bit].iterrows():
         if t not in dk or t not in ilk or not len(ilk[t]):
             notlar["veri_yok"] += 1
             continue
@@ -111,6 +113,9 @@ def calistir(cfg=None):
             if t in ort.index and s in ort.columns and s in atr.columns and t in atr.index:
                 veriler[s] = (gi.AcilisMumu(b.open, b.high, b.low, b.close, b.volume), ort.at[t, s], atr.at[t, s])
         adaylar, atl = gi.orb_adaylari(veriler, cfg, haric)
+        if yon_fonk is not None:          # kontrol testi: yön kuralı yerine rastgele yön
+            for a in adaylar:
+                a.yon = yon_fonk(a.yon)
         for _, n in atl:
             k = n.split(" ")[0]
             notlar["atlanan"][k] = notlar["atlanan"].get(k, 0) + 1
@@ -150,6 +155,12 @@ def calistir(cfg=None):
                                                 float(g_bar.iloc[0].open), hesap, cfg)
                 except TanimsizDurum:
                     e = None
+                if e and yon_fonk is not None:     # kontrol testi: rastgele yön, aynı stop mesafesi
+                    yeni = yon_fonk(e.yon)
+                    if yeni != e.yon:
+                        so = cfg["gun_ici"]["spy_momentum"]["stop_orani"]
+                        e.yon = yeni
+                        e.stop = round(e.giris * (1 - so) if yeni == "long" else e.giris * (1 + so), 2)
                 if e:
                     long = e.yon == "long"
                     giris = e.giris * (1 + kayma if long else 1 - kayma)
