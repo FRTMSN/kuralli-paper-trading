@@ -15,3 +15,12 @@ tarih,zaman,tur,mesaj
 2026-12-04,16:20:01,MUTABAKAT,WMT: defter 11 / Alpaca 22.0 adet
 2026-12-04,16:20:01,MUTABAKAT,GILD: defter 7 / Alpaca 14.0 adet
 2026-12-04,16:20:01,MUTABAKAT,"Hesap değeri farkı: Alpaca 30,077.45 $ − beklenen 30,051.69 $ = +25.76 $"
+2026-12-07,09:30:05,UYARI,Önceki günden kalan gün içi pozisyon: SPY — açılışta kapatılıyor
+2026-12-07,09:30:09,HATA,"emir verilemedi (SPY 7B kapatma (devreden, deneme 1)): {""available"":""0"",""code"":40310000,""existing_qty"":""1"",""held_for_orders"":""1"",""message"":""insufficient qty available for order (requested: 1, available: 0)"",""related_orders"":[""c39846c0-13a4-419a-b6cf-e10f6321b544""],""symbol"":""SPY""}"
+2026-12-07,09:30:44,HATA,"emir verilemedi (SPY 7B kapatma (devreden, deneme 3)): {""available"":""0"",""code"":40310000,""existing_qty"":""1"",""held_for_orders"":""1"",""message"":""insufficient qty available for order (requested: 1, available: 0)"",""related_orders"":[""a24758ce-82e0-43a7-b2c1-5428deee4121""],""symbol"":""SPY""}"
+2026-12-07,09:31:01,HATA,"SPY kapatılamadı (Önceki günden kalan gün içi pozisyon — açılışta kapatıldı) — stop yeniden kondu, yarın açılışta tekrar denenecek"
+2026-12-07,09:31:02,UYARI,"GILD: Alpaca 14 / defter 7 — bekleyen emir var, bugün düzeltilmedi"
+2026-12-07,09:31:02,HATA,"emir verilemedi (UPS mutabakat düzeltmesi 19 adet): {""available"":""0"",""code"":40310000,""existing_qty"":""38"",""held_for_orders"":""38"",""message"":""insufficient qty available for order (requested: 19, available: 0)"",""related_orders"":[""95d9517a-ec27-4e3d-ac31-407f34ae884b"",""8ff519dd-b4c6-49e5-a2f9-98b022f8a566""],""symbol"":""UPS""}"
+2026-12-07,09:31:02,HATA,"emir verilemedi (WMT mutabakat düzeltmesi 11 adet): {""available"":""0"",""code"":40310000,""existing_qty"":""22"",""held_for_orders"":""22"",""message"":""insufficient qty available for order (requested: 11, available: 0)"",""related_orders"":[""9137abc0-c8eb-4187-b30c-a18191b0b598"",""bb9a696e-fce4-4e2f-99e7-0d1671f6ffec""],""symbol"":""WMT""}"
+2026-12-07,09:36:01,HATA,"emir verilemedi (MDLZ ORB short 8 @ 67.06, stop 67.19): {""code"":42210000,""market_price"":""67.04"",""message"":""stop price must be less than current price"",""stop_price"":""67.06""}"
+2026-12-07,09:36:01,HATA,GILD çıkış emri expired — pozisyon açık kaldı

@@ -33,7 +33,7 @@
       "adet": 1,
       "giris": 738.44,
       "stop": 742.1322,
-      "stop_emir_id": "c39846c0-13a4-419a-b6cf-e10f6321b544",
+      "stop_emir_id": "beea08b6-f99c-49b5-9d9a-423564e45c6b",
       "giris_zamani": "2026-12-03T15:30:02.835125-05:00",
       "gun": 0,
       "risk": 3.692199999999957,
@@ -45,14 +45,55 @@
       "adet": 7,
       "giris": 174.284286,
       "stop": 161.49762102472468,
-      "stop_emir_id": "a234c992-293c-4500-be6b-fdf66f2f5e0d",
+      "stop_emir_id": "9d245755-4694-4177-963a-627c6890456f",
       "giris_zamani": "2026-12-04T09:33:15.838720-05:00",
       "gun": 1,
       "risk": 89.5066548269273,
       "neden": "RSI(2)=5.4 < 10 ve kapanış 171.80 > SMA200 142.21"
     }
   },
-  "bekleyen": {},
+  "bekleyen": {
+    "a7297bc0-15e6-4de3-b28a-6dac2cd2b76e": {
+      "tip": "giris",
+      "sembol": "TSLA",
+      "strateji": "7A",
+      "yon": "short",
+      "adet": 1,
+      "referans": 359.0,
+      "stop": 360.84,
+      "neden": "RVOL 5.85, ilk 5 dk kırmızı, ATR 18.38; açılış mumu altına sell-stop 359.00"
+    },
+    "af56c1ac-fc93-4b56-b747-3cf0370177eb": {
+      "tip": "giris",
+      "sembol": "DUK",
+      "strateji": "7A",
+      "yon": "long",
+      "adet": 4,
+      "referans": 132.99,
+      "stop": 132.79,
+      "neden": "RVOL 3.80, ilk 5 dk yeşil, ATR 2.00; açılış mumu üstüne buy-stop 132.99"
+    },
+    "f78c6a0a-cdd4-4e4a-a6a8-99c71243a08c": {
+      "tip": "giris",
+      "sembol": "EMR",
+      "strateji": "7A",
+      "yon": "short",
+      "adet": 3,
+      "referans": 163.6,
+      "stop": 164.15,
+      "neden": "RVOL 2.51, ilk 5 dk kırmızı, ATR 5.47; açılış mumu altına sell-stop 163.60"
+    },
+    "b4561e64-7670-48ea-81ef-b471915d5a0e": {
+      "tip": "giris",
+      "sembol": "PFE",
+      "strateji": "7A",
+      "yon": "long",
+      "adet": 20,
+      "referans": 29.06,
+      "stop": 28.99,
+      "neden": "RVOL 2.47, ilk 5 dk yeşil, ATR 0.66; açılış mumu üstüne buy-stop 29.06"
+    }
+  },
   "adimlar": {
     "2026-12-02": [
       "swing_cikis",
@@ -79,6 +120,13 @@
       "spy_moc",
       "gun_ici_kapat",
       "aksam"
+    ],
+    "2026-12-07": [
+      "swing_cikis",
+      "devreden_kapat",
+      "mutabakat_duzelt",
+      "swing_giris",
+      "orb"
     ]
   },
   "yarin": {
