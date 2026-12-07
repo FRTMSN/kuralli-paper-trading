@@ -7,6 +7,7 @@
 - 8 Aralık sabahı beklenen: GILD/UPS/WMT fazla stoplar iptal + fazla hisseler satılır; GILD çıkış kuralı
   hâlâ geçerliyse açılışta piyasa emriyle satılır. Emirsiz simülasyonda gerçek Alpaca verisiyle doğrulandı.
 - Sıradaki adım: 7 Ara akşam raporu + 8 Ara sabah özetini kontrol et (DÜZELTME satırları, MUTABAKAT kalmamalı).
+- 11 Aralık Cuma: haftalık değerlendirme (kullanıcıyla).
 ## Kullanıcının kararları ve onayları
 - 30k Alpaca paper hesap, sistem 10k sanal defterle hesaplar (config.yaml → sermaye)
 - Public repo; tam sayı hisse; swing + gün içi ikisi de açık (config.yaml → bolumler)
@@ -27,6 +28,9 @@
 - 2026-12-07: Önerilen 2 ek güvenlik katmanı ERTELENDİ ("şimdilik yapma, düzelterek devam"):
   (4) her akşam yarının planını emirsiz Alpaca provası, (5) emir öncesi "adet defterle tutacak mı" kilidi.
   Kullanıcı istemeden kurma; hatalar tekrarlarsa yeniden hatırlat.
+- 2026-12-07: "Cumaya (11 Aralık) kadar devam, değişiklik yapma." Sadece hata düzeltmesi serbest; kural/strateji
+  değişikliği yok. Kaldıraç sorusu cevaplandı (gün içi testte kaldıraçsız −%56 → kaldıraç zararı büyütür);
+  kaldıraçlı 1x/2x/4x backtest ÖNERİLDİ, kullanıcı istemedi — cuma değerlendirmesinde tekrar sorulabilir.
 
 ## Tamamlananlar
 - 2026-11-30: kurallar, göstergeler, risk, backtest (rapor/backtest_raporu.html)
