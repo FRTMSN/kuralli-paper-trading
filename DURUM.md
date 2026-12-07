@@ -24,6 +24,9 @@
   islemler.csv, equity.csv, GitHub Actions logları (gh run list/view) incelenir; bulgu ve çözüm "Sorunlar" bölümüne.
   NOT: Kural parametreleri (config.yaml) deneme ayında donuk — performans revizyonu kural değiştirecekse
   önce kullanıcıya sor; teknik hata düzeltmeleri serbest.
+- 2026-12-07: Önerilen 2 ek güvenlik katmanı ERTELENDİ ("şimdilik yapma, düzelterek devam"):
+  (4) her akşam yarının planını emirsiz Alpaca provası, (5) emir öncesi "adet defterle tutacak mı" kilidi.
+  Kullanıcı istemeden kurma; hatalar tekrarlarsa yeniden hatırlat.
 
 ## Tamamlananlar
 - 2026-11-30: kurallar, göstergeler, risk, backtest (rapor/backtest_raporu.html)
@@ -36,6 +39,7 @@
 
 ## Açık işler / bekleyenler
 - 7 Aralık: pazartesi temizliğinin sonucunu kontrol et (olaylar.csv'de DÜZELTME satırları, MUTABAKAT kalmamalı)
+- [ERTELENDİ] Akşam provası + emir öncesi adet kilidi (bkz. kararlar 2026-12-07)
 - 3 Ocak öncesi sıfırlama aracı (pozisyon kapat, defter sıfırla, universe yeniden dondur)
 - Ay sonu değerlendirme scripti
 - İleride: gecikme verisine göre VPS; Türkiye'den canlı aracı kurum/vergi araştırması
