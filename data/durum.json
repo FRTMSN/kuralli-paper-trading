@@ -1,7 +1,7 @@
 {
-  "nakit": 5898.069993000001,
+  "nakit": 5172.599993000002,
   "zirve": 10051.689993000002,
-  "gun_basi_deger": 10051.689993000002,
+  "gun_basi_deger": 9974.299993000002,
   "pozisyonlar": {
     "WMT": {
       "strateji": "6A",
@@ -11,7 +11,7 @@
       "stop": 116.96289072434399,
       "stop_emir_id": "bb9a696e-fce4-4e2f-99e7-0d1671f6ffec",
       "giris_zamani": "2026-12-03T09:33:26.471051-05:00",
-      "gun": 2,
+      "gun": 3,
       "risk": 95.72820703221602,
       "neden": "RSI(2)=8.8 < 10 ve kapanış 126.64 > SMA200 118.71"
     },
@@ -23,21 +23,9 @@
       "stop": 112.68773163271447,
       "stop_emir_id": "8ff519dd-b4c6-49e5-a2f9-98b022f8a566",
       "giris_zamani": "2026-12-03T09:31:41.233981-05:00",
-      "gun": 2,
+      "gun": 3,
       "risk": 96.183098978425,
       "neden": "Kapanış 117.76 > önceki 55 gün en yüksek 116.20 (oran 1.0134)"
-    },
-    "SPY": {
-      "strateji": "7B",
-      "yon": "short",
-      "adet": 1,
-      "giris": 738.44,
-      "stop": 742.1322,
-      "stop_emir_id": "beea08b6-f99c-49b5-9d9a-423564e45c6b",
-      "giris_zamani": "2026-12-03T15:30:02.835125-05:00",
-      "gun": 0,
-      "risk": 3.692199999999957,
-      "neden": "r1 = -0.443% (10:00 735.59 / önceki kapanış 738.86)"
     },
     "GILD": {
       "strateji": "6A",
@@ -47,53 +35,12 @@
       "stop": 161.49762102472468,
       "stop_emir_id": "9d245755-4694-4177-963a-627c6890456f",
       "giris_zamani": "2026-12-04T09:33:15.838720-05:00",
-      "gun": 1,
+      "gun": 2,
       "risk": 89.5066548269273,
       "neden": "RSI(2)=5.4 < 10 ve kapanış 171.80 > SMA200 142.21"
     }
   },
-  "bekleyen": {
-    "a7297bc0-15e6-4de3-b28a-6dac2cd2b76e": {
-      "tip": "giris",
-      "sembol": "TSLA",
-      "strateji": "7A",
-      "yon": "short",
-      "adet": 1,
-      "referans": 359.0,
-      "stop": 360.84,
-      "neden": "RVOL 5.85, ilk 5 dk kırmızı, ATR 18.38; açılış mumu altına sell-stop 359.00"
-    },
-    "af56c1ac-fc93-4b56-b747-3cf0370177eb": {
-      "tip": "giris",
-      "sembol": "DUK",
-      "strateji": "7A",
-      "yon": "long",
-      "adet": 4,
-      "referans": 132.99,
-      "stop": 132.79,
-      "neden": "RVOL 3.80, ilk 5 dk yeşil, ATR 2.00; açılış mumu üstüne buy-stop 132.99"
-    },
-    "f78c6a0a-cdd4-4e4a-a6a8-99c71243a08c": {
-      "tip": "giris",
-      "sembol": "EMR",
-      "strateji": "7A",
-      "yon": "short",
-      "adet": 3,
-      "referans": 163.6,
-      "stop": 164.15,
-      "neden": "RVOL 2.51, ilk 5 dk kırmızı, ATR 5.47; açılış mumu altına sell-stop 163.60"
-    },
-    "b4561e64-7670-48ea-81ef-b471915d5a0e": {
-      "tip": "giris",
-      "sembol": "PFE",
-      "strateji": "7A",
-      "yon": "long",
-      "adet": 20,
-      "referans": 29.06,
-      "stop": 28.99,
-      "neden": "RVOL 2.47, ilk 5 dk yeşil, ATR 0.66; açılış mumu üstüne buy-stop 29.06"
-    }
-  },
+  "bekleyen": {},
   "adimlar": {
     "2026-12-02": [
       "swing_cikis",
@@ -126,18 +73,19 @@
       "devreden_kapat",
       "mutabakat_duzelt",
       "swing_giris",
-      "orb"
+      "orb",
+      "spy_mom",
+      "gun_ici_kapat",
+      "aksam"
     ]
   },
   "yarin": {
-    "sinyal_gunu": "2026-12-04",
+    "sinyal_gunu": "2026-12-07",
     "rejim": "NEGATIF",
-    "cikislar": {
-      "GILD": "Kapanış 174.92 > SMA(5) 174.07"
-    },
+    "cikislar": {},
     "adaylar": []
   },
   "baslangic": "2026-12-02",
-  "son_deger": 10051.689993000002,
+  "son_deger": 9974.299993000002,
   "spy_baslangic": 738.86
 }

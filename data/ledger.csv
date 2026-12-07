@@ -4,3 +4,8 @@ zaman,sembol,strateji,islem,adet,emir_fiyati,fiyat,kayma_yuzde,emir_id,neden
 2026-12-03T15:30:02.835125-05:00,SPY,7B,sat (giriş),2,738.38,738.44,-0.0081,a9bb1a01-9511-43ad-8b13-b42e22cf1077,r1 = -0.443% (10:00 735.59 / önceki kapanış 738.86)
 2026-12-03T15:59:55.388441-05:00,SPY,7B,al (çıkış),1,,739.25,,812204d8-48ff-4746-8f1d-4fb8ff939f8b,Kapanış emri (MOC)
 2026-12-04T09:33:15.838720-05:00,GILD,6A,al (giriş),7,173.5,174.284286,0.452,7e6cfce0-a3a2-439d-9e89-71c97fc6857f,RSI(2)=5.4 < 10 ve kapanış 171.80 > SMA200 142.21
+2026-12-07T09:38:12.354291-05:00,TSLA,7A,sat (giriş),1,359.0,358.8,0.0557,a7297bc0-15e6-4de3-b28a-6dac2cd2b76e,"RVOL 5.85, ilk 5 dk kırmızı, ATR 18.38; açılış mumu altına sell-stop 359.00"
+2026-12-07T09:41:05.710176-05:00,EMR,7A,sat (giriş),3,163.6,163.42,0.11,f78c6a0a-cdd4-4e4a-a6a8-99c71243a08c,"RVOL 2.51, ilk 5 dk kırmızı, ATR 5.47; açılış mumu altına sell-stop 163.60"
+2026-12-07T09:39:08.175773-05:00,TSLA,7A,al (çıkış),1,360.84,361.41,0.158,19d3b84c-619e-4a97-afce-096759524751,Stop 360.84 çalıştı
+2026-12-07T09:45:07.427510-05:00,EMR,7A,al (çıkış),3,164.15,164.22,0.0426,1df5d613-86fe-466c-8031-c8c72ed0c4eb,Stop 164.15 çalıştı
+2026-12-07T15:50:19.732545-05:00,SPY,7B,al (çıkış),1,720.48,720.46,-0.0028,1d32742d-1e80-4f2f-8a12-6df0fafbab3e,Gün sonu kapatma (15:50)

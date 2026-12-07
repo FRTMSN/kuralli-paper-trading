@@ -24,3 +24,7 @@ tarih,zaman,tur,mesaj
 2026-12-07,09:31:02,HATA,"emir verilemedi (WMT mutabakat düzeltmesi 11 adet): {""available"":""0"",""code"":40310000,""existing_qty"":""22"",""held_for_orders"":""22"",""message"":""insufficient qty available for order (requested: 11, available: 0)"",""related_orders"":[""9137abc0-c8eb-4187-b30c-a18191b0b598"",""bb9a696e-fce4-4e2f-99e7-0d1671f6ffec""],""symbol"":""WMT""}"
 2026-12-07,09:36:01,HATA,"emir verilemedi (MDLZ ORB short 8 @ 67.06, stop 67.19): {""code"":42210000,""market_price"":""67.04"",""message"":""stop price must be less than current price"",""stop_price"":""67.06""}"
 2026-12-07,09:36:01,HATA,GILD çıkış emri expired — pozisyon açık kaldı
+2026-12-07,16:20:01,MUTABAKAT,WMT: defter 11 / Alpaca 22.0 adet
+2026-12-07,16:20:01,MUTABAKAT,GILD: defter 7 / Alpaca 14.0 adet
+2026-12-07,16:20:01,MUTABAKAT,UPS: defter 19 / Alpaca 38.0 adet
+2026-12-07,16:20:01,MUTABAKAT,"Hesap değeri farkı: Alpaca 29,929.12 $ − beklenen 29,974.30 $ = -45.18 $"

@@ -41,3 +41,6 @@ tarih,zaman,strateji,sembol,tur,aciklama
 2026-12-07,09:36:01,7A,MDLZ,atlandı,Alpaca emri kabul etmedi (fiyat tetiği çoktan geçmiş olabilir)
 2026-12-07,09:36:01,7A,EMR,giriş emri,"short 3 adet, tetik 163.60, stop 164.15; RVOL 2.51, ilk 5 dk kırmızı, ATR 5.47; açılış mumu altına sell-stop 163.60"
 2026-12-07,09:36:01,7A,PFE,giriş emri,"long 20 adet, tetik 29.06, stop 28.99; RVOL 2.47, ilk 5 dk yeşil, ATR 0.66; açılış mumu üstüne buy-stop 29.06"
+2026-12-07,15:30:00,7B,SPY,atlandı,SPY 7B'da tutuluyor (çakışma)
+2026-12-07,15:50:03,7A,DUK,tetiklenmedi,giriş emri canceled (dolmadı)
+2026-12-07,15:50:03,7A,PFE,tetiklenmedi,giriş emri canceled (dolmadı)
