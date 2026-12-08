@@ -1,7 +1,7 @@
 {
   "nakit": 5172.599993000002,
   "zirve": 10051.689993000002,
-  "gun_basi_deger": 9974.299993000002,
+  "gun_basi_deger": 9940.499993000001,
   "pozisyonlar": {
     "WMT": {
       "strateji": "6A",
@@ -11,7 +11,7 @@
       "stop": 116.96289072434399,
       "stop_emir_id": "bb9a696e-fce4-4e2f-99e7-0d1671f6ffec",
       "giris_zamani": "2026-12-03T09:33:26.471051-05:00",
-      "gun": 3,
+      "gun": 4,
       "risk": 95.72820703221602,
       "neden": "RSI(2)=8.8 < 10 ve kapanış 126.64 > SMA200 118.71"
     },
@@ -23,7 +23,7 @@
       "stop": 112.68773163271447,
       "stop_emir_id": "8ff519dd-b4c6-49e5-a2f9-98b022f8a566",
       "giris_zamani": "2026-12-03T09:31:41.233981-05:00",
-      "gun": 3,
+      "gun": 4,
       "risk": 96.183098978425,
       "neden": "Kapanış 117.76 > önceki 55 gün en yüksek 116.20 (oran 1.0134)"
     },
@@ -35,7 +35,7 @@
       "stop": 161.49762102472468,
       "stop_emir_id": "9d245755-4694-4177-963a-627c6890456f",
       "giris_zamani": "2026-12-04T09:33:15.838720-05:00",
-      "gun": 2,
+      "gun": 3,
       "risk": 89.5066548269273,
       "neden": "RSI(2)=5.4 < 10 ve kapanış 171.80 > SMA200 142.21"
     }
@@ -83,17 +83,20 @@
       "devreden_kapat",
       "mutabakat_duzelt",
       "swing_giris",
-      "sabah_ozeti"
+      "sabah_ozeti",
+      "aksam"
     ]
   },
   "yarin": {
-    "sinyal_gunu": "2026-12-07",
+    "sinyal_gunu": "2026-12-08",
     "rejim": "NEGATIF",
-    "cikislar": {},
+    "cikislar": {
+      "WMT": "Kapanış 126.31 > SMA(5) 126.29"
+    },
     "adaylar": []
   },
   "baslangic": "2026-12-02",
-  "son_deger": 9974.299993000002,
+  "son_deger": 9940.499993000001,
   "spy_baslangic": 738.86,
-  "fark_baz_sifirla": true
+  "hesap_farki_baz": -61.95
 }
