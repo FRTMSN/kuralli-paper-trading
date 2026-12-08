@@ -28,3 +28,10 @@ tarih,zaman,tur,mesaj
 2026-12-07,16:20:01,MUTABAKAT,GILD: defter 7 / Alpaca 14.0 adet
 2026-12-07,16:20:01,MUTABAKAT,UPS: defter 19 / Alpaca 38.0 adet
 2026-12-07,16:20:01,MUTABAKAT,"Hesap değeri farkı: Alpaca 29,929.12 $ − beklenen 29,974.30 $ = -45.18 $"
+2026-12-08,09:30:11,DÜZELTME,GILD: defterde olmayan fazla emir iptal edildi (stop sell 7 adet)
+2026-12-08,09:30:11,DÜZELTME,UPS: defterde olmayan fazla emir iptal edildi (stop sell 19 adet)
+2026-12-08,09:30:11,DÜZELTME,WMT: defterde olmayan fazla emir iptal edildi (stop sell 11 adet)
+2026-12-08,09:30:11,DÜZELTME,GILD: Alpaca 14 / defter 7 adet → fazla 7 adet satıldı
+2026-12-08,09:30:11,DÜZELTME,UPS: Alpaca 38 / defter 19 adet → fazla 19 adet satıldı
+2026-12-08,09:30:11,DÜZELTME,WMT: Alpaca 22 / defter 11 adet → fazla 11 adet satıldı
+2026-12-08,,HATA,"sabah: ConnectionError: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))"

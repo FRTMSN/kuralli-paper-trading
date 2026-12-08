@@ -77,6 +77,12 @@
       "spy_mom",
       "gun_ici_kapat",
       "aksam"
+    ],
+    "2026-12-08": [
+      "swing_cikis",
+      "devreden_kapat",
+      "mutabakat_duzelt",
+      "swing_giris"
     ]
   },
   "yarin": {
@@ -87,5 +93,6 @@
   },
   "baslangic": "2026-12-02",
   "son_deger": 9974.299993000002,
-  "spy_baslangic": 738.86
+  "spy_baslangic": 738.86,
+  "fark_baz_sifirla": true
 }
