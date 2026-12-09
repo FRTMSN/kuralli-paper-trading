@@ -38,3 +38,4 @@ tarih,zaman,tur,mesaj
 2026-12-09,09:32:45,GECİKME,açılış kontrolleri planlanan 09:30:05 yerine 3 dk geç çalıştı
 2026-12-09,09:32:46,DÜZELTME,WMT: defterde olmayan fazla emir iptal edildi (market sell 3 adet)
 2026-12-09,09:32:46,GECİKME,swing giriş planlanan 09:30:05 yerine 3 dk geç çalıştı
+2026-12-09,16:20:01,MUTABAKAT,"Hesap değeri farkı: Alpaca 29,835.70 $ − beklenen 29,833.36 $ = +2.34 $"
