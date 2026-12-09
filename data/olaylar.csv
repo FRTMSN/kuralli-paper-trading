@@ -35,3 +35,6 @@ tarih,zaman,tur,mesaj
 2026-12-08,09:30:11,DÜZELTME,UPS: Alpaca 38 / defter 19 adet → fazla 19 adet satıldı
 2026-12-08,09:30:11,DÜZELTME,WMT: Alpaca 22 / defter 11 adet → fazla 11 adet satıldı
 2026-12-08,,HATA,"sabah: ConnectionError: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))"
+2026-12-09,09:32:45,GECİKME,açılış kontrolleri planlanan 09:30:05 yerine 3 dk geç çalıştı
+2026-12-09,09:32:46,DÜZELTME,WMT: defterde olmayan fazla emir iptal edildi (market sell 3 adet)
+2026-12-09,09:32:46,GECİKME,swing giriş planlanan 09:30:05 yerine 3 dk geç çalıştı

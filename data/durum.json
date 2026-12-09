@@ -1,20 +1,8 @@
 {
-  "nakit": 5172.599993000002,
+  "nakit": 6555.959993000001,
   "zirve": 10051.689993000002,
   "gun_basi_deger": 9940.499993000001,
   "pozisyonlar": {
-    "WMT": {
-      "strateji": "6A",
-      "yon": "long",
-      "adet": 11,
-      "giris": 125.665455,
-      "stop": 116.96289072434399,
-      "stop_emir_id": "bb9a696e-fce4-4e2f-99e7-0d1671f6ffec",
-      "giris_zamani": "2026-12-03T09:33:26.471051-05:00",
-      "gun": 4,
-      "risk": 95.72820703221602,
-      "neden": "RSI(2)=8.8 < 10 ve kapanış 126.64 > SMA200 118.71"
-    },
     "UPS": {
       "strateji": "6B",
       "yon": "long",
@@ -85,6 +73,13 @@
       "swing_giris",
       "sabah_ozeti",
       "aksam"
+    ],
+    "2026-12-09": [
+      "swing_cikis",
+      "devreden_kapat",
+      "mutabakat_duzelt",
+      "swing_giris",
+      "sabah_ozeti"
     ]
   },
   "yarin": {
