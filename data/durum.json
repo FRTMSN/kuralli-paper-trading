@@ -1,7 +1,7 @@
 {
   "nakit": 8694.320009000001,
   "zirve": 10051.689993000002,
-  "gun_basi_deger": 9880.050009,
+  "gun_basi_deger": 9857.930009000002,
   "pozisyonlar": {
     "GILD": {
       "strateji": "6A",
@@ -11,7 +11,7 @@
       "stop": 161.49762102472468,
       "stop_emir_id": "238b7aa0-4645-4f8f-a17e-e9b12d6f3fae",
       "giris_zamani": "2026-12-04T09:33:15.838720-05:00",
-      "gun": 5,
+      "gun": 6,
       "risk": 89.5066548269273,
       "neden": "RSI(2)=5.4 < 10 ve kapanış 171.80 > SMA200 142.21"
     }
@@ -83,11 +83,12 @@
       "devreden_kapat",
       "mutabakat_duzelt",
       "swing_giris",
-      "sabah_ozeti"
+      "sabah_ozeti",
+      "aksam"
     ]
   },
   "yarin": {
-    "sinyal_gunu": "2026-12-10",
+    "sinyal_gunu": "2026-12-11",
     "rejim": "NEGATIF",
     "cikislar": {
       "GILD": "5 işlem günü doldu"
@@ -95,7 +96,7 @@
     "adaylar": []
   },
   "baslangic": "2026-12-02",
-  "son_deger": 9880.050009,
+  "son_deger": 9857.930009000002,
   "spy_baslangic": 738.86,
   "hesap_farki_baz": -61.95
 }
