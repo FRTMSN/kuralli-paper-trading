@@ -9,7 +9,7 @@
       "adet": 7,
       "giris": 174.284286,
       "stop": 161.49762102472468,
-      "stop_emir_id": "9d245755-4694-4177-963a-627c6890456f",
+      "stop_emir_id": "238b7aa0-4645-4f8f-a17e-e9b12d6f3fae",
       "giris_zamani": "2026-12-04T09:33:15.838720-05:00",
       "gun": 5,
       "risk": 89.5066548269273,
@@ -77,6 +77,13 @@
       "swing_giris",
       "sabah_ozeti",
       "aksam"
+    ],
+    "2026-12-11": [
+      "swing_cikis",
+      "devreden_kapat",
+      "mutabakat_duzelt",
+      "swing_giris",
+      "sabah_ozeti"
     ]
   },
   "yarin": {
