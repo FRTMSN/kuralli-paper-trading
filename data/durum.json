@@ -1,7 +1,7 @@
 {
   "nakit": 9820.380007000002,
   "zirve": 10051.689993000002,
-  "gun_basi_deger": 9857.930009000002,
+  "gun_basi_deger": 9820.380007000002,
   "pozisyonlar": {},
   "bekleyen": {},
   "adimlar": {
@@ -78,19 +78,18 @@
       "devreden_kapat",
       "mutabakat_duzelt",
       "swing_giris",
-      "sabah_ozeti"
+      "sabah_ozeti",
+      "aksam"
     ]
   },
   "yarin": {
-    "sinyal_gunu": "2026-12-11",
+    "sinyal_gunu": "2026-12-14",
     "rejim": "NEGATIF",
-    "cikislar": {
-      "GILD": "5 işlem günü doldu"
-    },
+    "cikislar": {},
     "adaylar": []
   },
   "baslangic": "2026-12-02",
-  "son_deger": 9857.930009000002,
+  "son_deger": 9820.380007000002,
   "spy_baslangic": 738.86,
   "hesap_farki_baz": -61.95
 }

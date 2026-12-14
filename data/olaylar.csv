@@ -48,3 +48,4 @@ tarih,zaman,tur,mesaj
 2026-12-14,09:33:31,HATA,"GILD kapatılamadı (5 işlem günü doldu → açılışta satıldı) — stop yeniden kondu, yarın açılışta tekrar denenecek"
 2026-12-14,09:33:31,GECİKME,açılış kontrolleri planlanan 09:30:05 yerine 3 dk geç çalıştı
 2026-12-14,09:33:31,GECİKME,swing giriş planlanan 09:30:05 yerine 3 dk geç çalıştı
+2026-12-14,16:20:02,MUTABAKAT,"Hesap değeri farkı: Alpaca 29,761.32 $ − beklenen 29,758.43 $ = +2.89 $"
