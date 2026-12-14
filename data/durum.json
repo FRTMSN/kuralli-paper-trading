@@ -1,21 +1,8 @@
 {
-  "nakit": 8694.320009000001,
+  "nakit": 9820.380007000002,
   "zirve": 10051.689993000002,
   "gun_basi_deger": 9857.930009000002,
-  "pozisyonlar": {
-    "GILD": {
-      "strateji": "6A",
-      "yon": "long",
-      "adet": 7,
-      "giris": 174.284286,
-      "stop": 161.49762102472468,
-      "stop_emir_id": "d9a13238-5cd4-4a07-94e6-2f6655d46f08",
-      "giris_zamani": "2026-12-04T09:33:15.838720-05:00",
-      "gun": 6,
-      "risk": 89.5066548269273,
-      "neden": "RSI(2)=5.4 < 10 ve kapanış 171.80 > SMA200 142.21"
-    }
-  },
+  "pozisyonlar": {},
   "bekleyen": {},
   "adimlar": {
     "2026-12-02": [
