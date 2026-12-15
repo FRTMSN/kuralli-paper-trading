@@ -50,3 +50,4 @@ tarih,zaman,tur,mesaj
 2026-12-14,09:33:31,GECİKME,swing giriş planlanan 09:30:05 yerine 3 dk geç çalıştı
 2026-12-14,16:20:02,MUTABAKAT,"Hesap değeri farkı: Alpaca 29,761.32 $ − beklenen 29,758.43 $ = +2.89 $"
 2026-12-15,,HATA,"sabah: APIError: {""code"":50010000,""message"":""internal server error occurred""}"
+2026-12-15,16:20:02,MUTABAKAT,"Hesap değeri farkı: Alpaca 29,761.28 $ − beklenen 29,758.43 $ = +2.85 $"

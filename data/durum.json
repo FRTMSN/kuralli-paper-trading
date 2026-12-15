@@ -86,11 +86,12 @@
       "devreden_kapat",
       "mutabakat_duzelt",
       "swing_giris",
-      "sabah_ozeti"
+      "sabah_ozeti",
+      "aksam"
     ]
   },
   "yarin": {
-    "sinyal_gunu": "2026-12-14",
+    "sinyal_gunu": "2026-12-15",
     "rejim": "NEGATIF",
     "cikislar": {},
     "adaylar": []
